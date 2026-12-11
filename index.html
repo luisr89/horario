@@ -37,7 +37,7 @@ table.g{border-collapse:separate;border-spacing:3px;width:100%;table-layout:fixe
 .g td.nom i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:1px}
 .c{border-radius:7px;text-align:center;font-size:12.5px;font-weight:700;line-height:1.2;padding:5px 1px;min-height:46px;display:flex;flex-direction:column;justify-content:center;color:#1f2937;white-space:nowrap}
 .c.off{background:var(--off)}
-.c{position:relative}.tri{position:absolute;top:0;left:0;width:0;height:0;border-top:12px solid;border-right:12px solid transparent;border-top-left-radius:7px}
+.c{position:relative}.tg{position:absolute;top:-6px;right:-3px;font-style:normal;font-size:9px;font-weight:900;line-height:12px;padding:0 4px;border-radius:4px;background:#fff;color:#374151;box-shadow:0 0 0 1px #9ca3af;z-index:1}.tgl{display:inline-block;font-size:10px;font-weight:900;padding:0 4px;border-radius:4px;background:#fff;color:#374151;box-shadow:0 0 0 1px #9ca3af;margin-right:4px}.tri{position:absolute;top:0;left:0;width:0;height:0;border-top:12px solid;border-right:12px solid transparent;border-top-left-radius:7px}
 .c.sp{padding:0;overflow:hidden;gap:0;justify-content:stretch;min-height:58px}.c.sp span{flex:1;display:flex;align-items:center;justify-content:center}.c.sp span:first-child{align-items:flex-start;padding-top:3px}.c.sp span:nth-child(2),.c.sp i+span+span{align-items:flex-end;padding-bottom:3px}.cam{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#1f2937;font-size:9.5px;line-height:12px;padding:0 3px;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}.rp{position:absolute;top:-5px;right:-4px;z-index:1;font-style:normal;font-size:9px;font-weight:900;line-height:11px;padding:0 3px;border-radius:4px;background:#fff;color:#374151;box-shadow:0 0 0 1px #6b7280}
 .pr{display:inline-block;font-size:11px;font-weight:900;line-height:14px;padding:0 4px;border-radius:4px;background:#fff;color:#374151;box-shadow:0 0 0 1px #6b7280;margin-left:4px;vertical-align:1px}
 .c.txt{background:repeating-linear-gradient(135deg,#eceef1 0 5px,#dfe2e6 5px 10px);color:#4b5563;font-size:10.5px;letter-spacing:.02em}
@@ -98,10 +98,11 @@ String(TEXTO||'').trim().split('\n').forEach(l=>{
  cur.gente.push({nom,nb,t:l.slice(i+1).split(',').map(x=>{
   if(x==='-'||!x) return null;
   const k=x.lastIndexOf('/'),v=x.slice(0,k);let r=x.slice(k+1);
+  let mk=''; if(r.includes('+')) [r,mk]=r.split('+');
   const rep=r.endsWith('*'); if(rep) r=r.slice(0,-1);
   let orig=''; if(r.includes('>')) [r,orig]=r.split('>');
   const m=v.match(/^(\d+:\d+)-(\d+:\d+)$/);
-  return m?{e:hh(m[1]),s:hh(m[2]),r,rep,orig}:{txt:v,r};
+  return m?{e:hh(m[1]),s:hh(m[2]),r,rep,orig,pru:mk.includes('p'),ext:mk.includes('x'),cam:mk.includes('c')}:{txt:v,r};
  })});
 });
 const mismo=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
@@ -122,13 +123,14 @@ const etq=b=>{const a=b.dias[0].f,z=b.dias[6].f;return a.getDate()+(a.getMonth()
 const celda=(x,esHoy)=>{
  if(!x) return `<div class="c off"></div>`;
  if(x.txt){const t=x.txt.toLowerCase(),c=t.length>8?t.slice(0,5)+'.':t;return `<div class="c txt"><span class="lg">${esc(t)}</span><span class="ct">${esc(c)}</span></div>`;}
- const rp=x.rep?'<i class="rp">R</i>':'';
+ const mq=[x.pru&&'prueba',x.ext&&'extra',x.cam&&'cambio'].filter(Boolean).join(' · ');   // esquinita blanca, como en el panel (la «R» ya no va)
+ const rp=mq?`<i class="tg">${mq}</i>`:'';
  const tri=x.orig?`<i class="tri" style="border-top-color:${FUERTE[x.orig]||COL[x.orig]}"></i>`:'';
  return `<div class="c${esHoy?' hoyc':''}" style="${fondo(x.r)}${x.orig?';padding-left:7px':''}">${tri}${rp}${esc(x.e)}<br>${esc(x.s)}</div>`;
 };
-const detalle=x=>`${x.r==='W'?'Reemplazo':esc(ROL[x.r]||'')+(x.rep?' · reemplazo':'')}${x.orig?' · cubrió (su puesto: '+esc(ROL[x.orig]||'')+')':''}`;
+const detalle=x=>`${x.r==='W'?'Reemplazo':esc(ROL[x.r]||'')}${x.pru?' · turno de prueba':''}${x.ext?' · turno extra':''}${x.cam?' · cambio de turno':''}${x.orig?' · cubrió (su puesto: '+esc(ROL[x.orig]||'')+')':''}`;
 function leyenda(a){
- return `<div class="ley">${AREAS[a].roles.map(k=>`<span><i style="background:${COL[k]}"></i>${ROL[k]}</span>`).join('')}<span><b class="pr" style="margin:0">R</b>Reemplazo${a==='C'?' (en blanco si aún no se sabe de qué)':''}</span>${a==='S'?'<span><i style="background:linear-gradient(135deg,#e6c300 0 30%,#46bdc6 30%)"></i>Esquina: su puesto original (cubrió a la encargada)</span>':''}<span><i style="background:repeating-linear-gradient(135deg,#eceef1 0 5px,#dfe2e6 5px 10px)"></i>Permiso, vacaciones, cambio</span><span><i style="background:#d33;width:8px"></i>Feriado</span></div>`;
+ return `<div class="ley">${AREAS[a].roles.map(k=>`<span><i style="background:${COL[k]}"></i>${ROL[k]}</span>`).join('')}<span><b class="tgl">prueba</b><b class="tgl">extra</b><b class="tgl">cambio</b>en la esquina: turno de prueba, turno extra o cambio de turno</span>${a==='S'?'<span><i style="background:linear-gradient(135deg,#e6c300 0 30%,#46bdc6 30%)"></i>Esquina: su puesto original (cubrió a la encargada)</span>':''}<span><i style="background:repeating-linear-gradient(135deg,#eceef1 0 5px,#dfe2e6 5px 10px)"></i>Permiso, vacaciones, cambio</span><span><i style="background:#d33;width:8px"></i>Feriado</span></div>`;
 }
 function vSemana(){
  const {L,semHoy,VIS,prox}=ciclo(st.a);
