@@ -41,7 +41,22 @@ table.g{border-collapse:separate;border-spacing:3px;width:100%;table-layout:fixe
 .c.sp{padding:0;overflow:visible;gap:0;justify-content:stretch;min-height:58px}.c.sp span{flex:1;display:flex;align-items:center;justify-content:center}.c.sp span:first-child{align-items:flex-start;padding-top:3px}.c.sp span:nth-child(2),.c.sp i+span+span{align-items:flex-end;padding-bottom:3px}.cam{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#1f2937;font-size:9.5px;line-height:12px;padding:0 3px;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}.rp{position:absolute;top:-5px;right:-4px;z-index:1;font-style:normal;font-size:9px;font-weight:900;line-height:11px;padding:0 3px;border-radius:4px;background:#fff;color:#374151;box-shadow:0 0 0 1px #6b7280}
 .pr{display:inline-block;font-size:11px;font-weight:900;line-height:14px;padding:0 4px;border-radius:4px;background:#fff;color:#374151;box-shadow:0 0 0 1px #6b7280;margin-left:4px;vertical-align:1px}
 .c.txt{background:repeating-linear-gradient(135deg,#eceef1 0 5px,#dfe2e6 5px 10px);color:#4b5563;font-size:10.5px;letter-spacing:.02em}
-.c.hoyc{outline:2.5px solid var(--acc);outline-offset:1px}
+/* hoy se marca solo en el encabezado, como en el panel (v9) */
+/* v9: como el panel: línea bajo cada persona, borde oscuro en lo extraordinario, casilla de quien entregó el turno, tu fila marcada */
+table.g{border-spacing:2px 0}.g td{padding:3px 0;border-bottom:1px solid var(--line)}.g thead th{padding-bottom:5px}
+.c.esp{box-shadow:0 0 0 2.5px #1e293b}
+.c .tri{border-top-width:16px!important;border-right-width:16px!important;filter:saturate(1.3) brightness(.92)}
+.c.ced{border:1.5px dashed #7c3aed;background:repeating-linear-gradient(135deg,#faf5ff 0 5px,#f3e8ff 5px 10px);color:#6d28d9;font-size:9.5px;font-weight:800;white-space:normal;line-height:1.15;padding:2px 1px;overflow-wrap:anywhere}
+.g tr.yo td{background:light-dark(#e6f4f2,#16312f)}.g tr.yo td.nom{color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;margin:2px 2px 6px;flex-wrap:wrap}.who b{font-size:14.5px}
+.lnk{border:0;background:none;color:var(--sub);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:4px 2px;margin-left:auto}
+.quien{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.07);max-width:560px}
+.quien h2{margin:0 0 3px;font-size:19px}.quien p{margin:0 0 6px;font-size:13px;color:var(--sub)}
+.quien .ar{font-size:11.5px;font-weight:900;letter-spacing:.05em;color:var(--acc);margin:12px 0 6px}
+.nms{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:7px}
+.nms button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 4px;font:inherit;font-weight:800;font-size:14px;min-height:44px;cursor:pointer}
+.nms button:hover{border-color:var(--acc)}
+.c.ced .g2{font-weight:700;opacity:.85}@media(max-width:520px){.c.ced .g2{display:none}}   /* celular: solo «⇄ cambió con X» (el día está en Mi horario) */
 .ley{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;margin:12px 4px 0;color:var(--sub)}
 .ley span{display:inline-flex;align-items:center;gap:6px}
 .ley i{width:22px;height:14px;border-radius:4px;display:inline-block}
@@ -75,7 +90,7 @@ select{font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1p
   <div class="seg" id="area"><button data-a="S">Salón</button><button data-a="C">Cocina</button></div>
  </div>
  <div id="main"></div>
- <p class="nota">Se lee directo de la planilla del horario: si algo cambia ahí, aparece aquí al recargar (puede tardar unos minutos). · <span id="ver"></span></p>
+ <p class="nota">Se lee directo del horario del panel: si algo cambia ahí, aparece aquí al recargar (puede tardar unos minutos). · <span id="ver"></span></p>
 </div>
 <script>
 function iniciarHorario(TEXTO,PROP){
@@ -95,12 +110,13 @@ const fondo=r=>`background:${COL[r]||'#fff'}${r==='W'?';box-shadow:inset 0 0 0 1
 const W={S:[],C:[]}; let cur=null;
 String(TEXTO||'').trim().split('\n').forEach(l=>{
  l=l.trim(); if(!l) return;
- const h=l.match(/^#([SC]) (.*)$/);
- if(h){cur={dias:h[2].split(',').map(x=>({f:aFecha(x.replace('!','')),fer:x.endsWith('!')})),gente:[]};W[h[1]].push(cur);return;}
+ const h=l.match(/^#([SC]) (\S+)(?: @(\S+))?$/);
+ if(h){cur={dias:h[2].split(',').map(x=>({f:aFecha(x.replace('!','')),fer:x.endsWith('!')})),cic:h[3]||'',gente:[]};W[h[1]].push(cur);return;}
  if(!cur) return;
- const i=l.indexOf(' '),[nom,nb]=l.slice(0,i).split('/');
+ const i=l.indexOf(' '),[nom0,nb]=l.slice(0,i).split('/'),nom=nom0.replace(/_/g,' ');
  cur.gente.push({nom,nb,t:l.slice(i+1).split(',').map(x=>{
   if(x==='-'||!x) return null;
+  if(x.startsWith('~c:')){const z=x.split(':');return {ced:(z[1]||'').replace(/_/g,' '),dt:z[2]||''};}   // entregó su turno en un cambio de turno (v9)
   const k=x.lastIndexOf('/'),v=x.slice(0,k);let r=x.slice(k+1);
   let trs=''; if(r.includes('~')) [r,trs]=r.split('~');
   const tr=trs?trs.split(';').map(q=>{const z=q.split('=');return {r:z[0],e:hh(z[1]),s:hh((z[2]||'').replace('x','')),x:(z[2]||'').endsWith('x')};}).filter(t=>COL[t.r]&&t.e&&t.s):[];
@@ -111,6 +127,7 @@ String(TEXTO||'').trim().split('\n').forEach(l=>{
   return m?{e:hh(m[1]),s:hh(m[2]),r,rep,orig,pru:mk.includes('p'),ext:mk.includes('x'),cam:mk.includes('c'),tr:tr.length>=2?tr:null}:{txt:v,r};
  })});
 });
+const nomK=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/[\/,\s]+/g,' ');
 const mismo=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
 const ahora=new Date(); const hoy=new Date(ahora); if(ahora.getHours()<5) hoy.setDate(hoy.getDate()-1);   // el día cambia a las 5:00
 hoy.setHours(0,0,0,0);
@@ -118,16 +135,20 @@ hoy.setHours(0,0,0,0);
 function ciclo(a){
  const L=W[a]; let sh=-1; L.forEach((b,k)=>b.dias.forEach(d=>{if(mismo(d.f,hoy)) sh=k;}));
  if(sh<0) sh=L.findIndex(b=>b.dias[0].f>hoy); if(sh<0) sh=Math.max(0,L.length-1);
- const c=Math.floor(sh/4);
- return {L,semHoy:sh,VIS:L.map((_,k)=>k).filter(k=>Math.floor(k/4)>=c),prox:k=>Math.floor(k/4)>c};
+ const cid=k=>L[k]?(L[k].cic||String(Math.floor(k/4))):'';   // v9: cada semana dice en qué ciclo va (los ciclos pueden tener 5 semanas)
+ const c=cid(sh);
+ return {L,semHoy:sh,VIS:L.map((_,k)=>k).filter(k=>cid(k)>=c),prox:k=>cid(k)>c,nro:k=>{let n=1;while(k-n>=0&&cid(k-n)===cid(k))n++;return n;}};
 }
-let st={v:'semana',a:'S',k:-1,p:''};
-try{const g=JSON.parse(localStorage.getItem('cdp-horario')||'{}');if(g.v)st.v=g.v;if(g.p)st.p=g.p;if(g.a&&W[g.a]&&W[g.a].length)st.a=g.a;}catch(e){}
+let st={v:'semana',a:'S',k:-1,p:'',yo:'',mirar:false};
+try{const g=JSON.parse(localStorage.getItem('cdp-horario')||'{}');if(g.v)st.v=g.v;if(g.p)st.p=g.p;if(g.a&&W[g.a]&&W[g.a].length)st.a=g.a;if(g.yo)st.yo=g.yo;if(g.mirar)st.mirar=true;}catch(e){}
+if(st.yo){st.p=st.yo;const a=st.yo.slice(0,1);if(W[a]&&W[a].length)st.a=a;}   // abre en tu área
 if(!W[st.a].length) st.a='S';
-const guardar=()=>{try{localStorage.setItem('cdp-horario',JSON.stringify({v:st.v,a:st.a,p:st.p}))}catch(e){}};
+const guardar=()=>{try{localStorage.setItem('cdp-horario',JSON.stringify({v:st.v,a:st.a,p:st.p,yo:st.yo,mirar:st.mirar}))}catch(e){}};
 const etq=b=>{const a=b.dias[0].f,z=b.dias[6].f;return a.getDate()+(a.getMonth()!==z.getMonth()?' '+MES[a.getMonth()]:'')+' – '+z.getDate()+' '+MES[z.getMonth()];};
 const celda=(x,esHoy)=>{
  if(!x) return `<div class="c off"></div>`;
+ if(x.ced) return `<div class="c ced"><span>⇄ cambió con ${esc(bonito(x.ced))}</span>${x.dt?'<span class="g2">trabaja '+esc(diaC(x.dt))+'</span>':''}</div>`;
+ const esp=(x.tr||x.pru||x.ext||x.cam||x.orig)?' esp':'';   // turno extraordinario: borde oscuro, como en el panel
  if(x.txt){const t=x.txt.toLowerCase(),c=t.length>8?t.slice(0,5)+'.':t;return `<div class="c txt"><span class="lg">${esc(t)}</span><span class="ct">${esc(c)}</span></div>`;}
  const mq=[x.pru&&'prueba',x.ext&&'extra',x.cam&&'cambio'].filter(Boolean).join(' · ');   // esquinita blanca, como en el panel (la «R» ya no va)
  const rp=mq?`<i class="tg">${mq}</i>`:'';
@@ -137,48 +158,50 @@ const celda=(x,esHoy)=>{
   const xa=!x.ext&&x.tr.some((t,i)=>t.x&&i<n/2),xb=!x.ext&&x.tr.some((t,i)=>t.x&&i>=n/2);
   const arr=[mq,xa?'extra':''].filter(Boolean).join(' · ');
   const tg=(arr?`<i class="tg">${arr}</i>`:'')+(xb?'<i class="tg ab">extra</i>':'');
-  return `<div class="c sp${esHoy?' hoyc':''}" style="background:linear-gradient(${COL[a.r]} 50%,${COL[z.r]} 50%)">${tri}${tg}<span>${esc(x.e)}</span><i class="cam">${esc(x.tr[1].e)}</i><span>${esc(x.s)}</span></div>`;
+  return `<div class="c sp${esp}${esHoy?' hoyc':''}" style="background:linear-gradient(${COL[a.r]} 50%,${COL[z.r]} 50%)">${tri}${tg}<span>${esc(x.e)}</span><i class="cam">${esc(x.tr[1].e)}</i><span>${esc(x.s)}</span></div>`;
  }
- return `<div class="c${esHoy?' hoyc':''}" style="${fondo(x.r)}${x.orig?';padding-left:7px':''}">${tri}${rp}${esc(x.e)}<br>${esc(x.s)}</div>`;
+ return `<div class="c${esp}${esHoy?' hoyc':''}" style="${fondo(x.r)}${x.orig?';padding-left:7px':''}">${tri}${rp}${esc(x.e)}<br>${esc(x.s)}</div>`;
 };
+const diaC=s=>{const d=aFecha(s);return DN[(d.getDay()+6)%7]+' '+d.getDate();};
 const detalle=x=>`${x.tr?x.tr.map(t=>esc(ROL[t.r]||'')+' '+esc(t.e)+'–'+esc(t.s)+(t.x?' (extra)':'')).join(' → '):x.r==='W'?'Reemplazo':esc(ROL[x.r]||'')}${x.pru?' · turno de prueba':''}${x.ext?' · turno extra':''}${x.cam?' · cambio de turno':''}${x.orig?' · cubrió (su puesto: '+esc(ROL[x.orig]||'')+')':''}`;
 function leyenda(a){
  return `<div class="ley">${AREAS[a].roles.map(k=>`<span><i style="background:${COL[k]}"></i>${ROL[k]}</span>`).join('')}<span><b class="tgl">prueba</b><b class="tgl">extra</b><b class="tgl">cambio</b>en la esquina: turno de prueba, turno extra o cambio de turno</span>${a==='S'?'<span><i style="background:linear-gradient(135deg,#e6c300 0 30%,#46bdc6 30%)"></i>Esquina: su puesto original (cubrió a la encargada)</span>':''}<span><i style="background:repeating-linear-gradient(135deg,#eceef1 0 5px,#dfe2e6 5px 10px)"></i>Permiso, vacaciones, cambio</span><span><i style="background:#d33;width:8px"></i>Feriado</span></div>`;
 }
 function vSemana(){
- const {L,semHoy,VIS,prox}=ciclo(st.a);
+ const {L,semHoy,VIS,prox,nro}=ciclo(st.a);
  if(!VIS.includes(st.k)) st.k=semHoy;
  const b=L[st.k];
- const chips=VIS.map(k=>`<button data-k="${k}" class="${prox(k)?'prox':''}" aria-pressed="${k===st.k}">${prox(k)?'Próx. ':''}S${k%4+1}<small>${etq(L[k])}</small></button>`).join('');
+ const chips=VIS.map(k=>`<button data-k="${k}" class="${prox(k)?'prox':''}" aria-pressed="${k===st.k}">${prox(k)?'Próx. ':''}S${nro(k)}<small>${etq(L[k])}</small></button>`).join('');
  const th=b.dias.map((d,i)=>`<th class="${d.fer?'fer ':''}${mismo(d.f,hoy)?'hoy':''}">${DN[i]}<b>${d.f.getDate()}</b></th>`).join('');
- const filas=b.gente.map(p=>`<tr><td class="nom"><i style="${fondo(p.nb)}"></i>${esc(bonito(p.nom))}</td>${p.t.map((x,i)=>`<td>${celda(x,mismo(b.dias[i].f,hoy))}</td>`).join('')}</tr>`).join('');
- return `<div class="weeks">${chips}</div>${prox(st.k)?'<p class="nota" style="margin:0 2px 8px">Próximo ciclo: todavía en preparación, puede cambiar.</p>':''}<div class="card"><table class="g"><thead><tr><th class="nom"></th>${th}</tr></thead><tbody>${filas}</tbody></table></div>${leyenda(st.a)}`;
+ const filas=b.gente.map(p=>`<tr${st.yo===st.a+':'+nomK(p.nom)?' class="yo"':''}><td class="nom"><i style="${fondo(p.nb)}"></i>${esc(bonito(p.nom))}</td>${p.t.map((x,i)=>`<td>${celda(x,mismo(b.dias[i].f,hoy))}</td>`).join('')}</tr>`).join('');
+ return `${quienBar()}<div class="weeks">${chips}</div>${prox(st.k)?'<p class="nota" style="margin:0 2px 8px">Próximo ciclo: todavía en preparación, puede cambiar.</p>':''}<div class="card"><table class="g"><thead><tr><th class="nom"></th>${th}</tr></thead><tbody>${filas}</tbody></table></div>${leyenda(st.a)}`;
 }
 function personas(){
  const m=new Map();
- ['S','C'].forEach(a=>{const {L,VIS}=ciclo(a);VIS.forEach(k=>L[k].gente.forEach(p=>{const key=a+':'+p.nom;if(!m.has(key))m.set(key,{a,nom:p.nom});}));});
+ ['S','C'].forEach(a=>{const {L,VIS}=ciclo(a);VIS.forEach(k=>L[k].gente.forEach(p=>{const key=a+':'+nomK(p.nom);if(!m.has(key))m.set(key,{a,nom:p.nom});}));});
  const v=[...m.values()],cuenta={};v.forEach(x=>cuenta[x.nom]=(cuenta[x.nom]||0)+1);
- return v.map(x=>({key:x.a+':'+x.nom,a:x.a,nom:x.nom,et:bonito(x.nom)+(cuenta[x.nom]>1?' ('+AREAS[x.a].nom.toLowerCase()+')':'')})).sort((x,y)=>x.et.localeCompare(y.et));
+ return v.map(x=>({key:x.a+':'+nomK(x.nom),a:x.a,nom:x.nom,et:bonito(x.nom)+(cuenta[x.nom]>1?' ('+AREAS[x.a].nom.toLowerCase()+')':'')})).sort((x,y)=>x.et.localeCompare(y.et));
 }
 const PRP_DESDE='2026-12-11';   // primer día con propinas confirmadas en el panel
-const nomK=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/[\/,\s]+/g,' ');
 const pesos=n=>'$'+Math.round(n).toLocaleString('es-CL');
 const sinHora=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
 function vMio(){
  const ps=personas(); if(!ps.some(x=>x.key===st.p)) st.p=ps.length?ps[0].key:'';
- const yo=ps.find(x=>x.key===st.p); if(!yo) return '<p class="nota">No hay personas en el horario.</p>';
- const {L,VIS,prox}=ciclo(yo.a);
- let html=`<div class="bar"><label for="per" style="font-weight:800">Persona</label><select id="per">${ps.map(x=>`<option value="${esc(x.key)}"${x.key===st.p?' selected':''}>${esc(x.et)}</option>`).join('')}</select></div>`;
+ if(st.yo&&!ps.some(x=>x.key===st.yo)) return quienBar()+'<p class="nota">No apareces en el horario de este ciclo ni del próximo.</p>';
+ const yo=ps.find(x=>x.key===(st.yo||st.p)); if(!yo) return '<p class="nota">No hay personas en el horario.</p>';
+ const {L,VIS,prox,nro}=ciclo(yo.a);
+ let html=st.yo?quienBar():`${quienBar()}<div class="bar"><label for="per" style="font-weight:800">Persona</label><select id="per">${ps.map(x=>`<option value="${esc(x.key)}"${x.key===st.p?' selected':''}>${esc(x.et)}</option>`).join('')}</select></div>`;
  VIS.forEach(k=>{
-  const b=L[k],p=b.gente.find(g=>g.nom===yo.nom);
+  const b=L[k],p=b.gente.find(g=>nomK(g.nom)===nomK(yo.nom));
   let semP=0,semN=0;
-  html+=`<div class="sem">${prox(k)?'Próximo ciclo · semana '+(k%4+1)+' (en preparación)':'Semana '+(k%4+1)} · ${etq(b)}</div><div class="dias">`;
+  html+=`<div class="sem">${prox(k)?'Próximo ciclo · semana '+nro(k)+' (en preparación)':'Semana '+nro(k)} · ${etq(b)}</div><div class="dias">`;
   for(let i=0;i<7;i++){
    const f=b.dias[i].f,x=p?p.t[i]:null,h=mismo(f,hoy);
    let cont;
-   if(!x) cont='<span class="libre">Libre</span>';
+   if(x&&x.ced) cont=`<span class="libre">Libre · ⇄ cambió con ${esc(bonito(x.ced))}${x.dt?', trabaja el '+esc(diaC(x.dt)):''}</span>`;
+   else if(!x) cont='<span class="libre">Libre</span>';
    else if(x.txt) cont=`<span class="pill" style="background:repeating-linear-gradient(135deg,#eceef1 0 5px,#dfe2e6 5px 10px)">${esc(x.txt.toLowerCase())}</span>`;
-   else{const con=b.gente.filter(g=>g.nom!==yo.nom&&g.t[i]&&g.t[i].e).map(g=>bonito(g.nom));cont=`<span class="pill" style="${fondo(x.r)}">${esc(x.e)} – ${esc(x.s)}</span> <span style="font-size:12.5px;color:var(--sub)">${detalle(x)}</span><div class="con">Con: ${esc(con.join(', ')||'—')}</div>`;}
+   else{const con=b.gente.filter(g=>nomK(g.nom)!==nomK(yo.nom)&&g.t[i]&&g.t[i].e).map(g=>bonito(g.nom));cont=`<span class="pill" style="${fondo(x.r)}">${esc(x.e)} – ${esc(x.s)}</span> <span style="font-size:12.5px;color:var(--sub)">${detalle(x)}</span><div class="con">Con: ${esc(con.join(', ')||'—')}</div>`;}
    // propina del día (v8): sale de lo confirmado en el panel; los días por venir dicen «propina al cerrar»
    let pr='';
    if(x&&x.e){const iso=f.getFullYear()+'-'+String(f.getMonth()+1).padStart(2,'0')+'-'+String(f.getDate()).padStart(2,'0'),v=((PROP[iso]||{})[yo.a]||{})[nomK(yo.nom)];
@@ -192,6 +215,16 @@ function vMio(){
    html+=`<div class="prs"><span>💸 Propinas de la semana${enCurso?' (hasta hoy)':''}<br><i class="${ya?'ok':''}">${ya?'pago':'se paga el'} lun ${lun.getDate()} ${MES[lun.getMonth()]}</i></span><b>${pesos(semP)}</b></div>`;}
  });
  return html;
+}
+function quienBar(){
+ if(!st.yo) return `<div class="who"><button class="lnk" data-cambiar="1" style="margin-left:0">👤 Elegir mi nombre</button></div>`;
+ const yo=personas().find(x=>x.key===st.yo),nom=yo?bonito(yo.nom):st.yo.slice(2);
+ return `<div class="who">👤 <b>${esc(nom)}</b><span style="color:var(--sub)">· ${AREAS[st.yo.slice(0,1)].nom.toLowerCase()}</span><button class="lnk" data-cambiar="1">no soy yo · cambiar</button></div>`;
+}
+function vQuien(){   // la primera vez (v9): se elige el nombre; el celular lo recuerda
+ const ps=personas();
+ const grupo=a=>{const L=ps.filter(x=>x.a===a);return L.length?`<div class="ar">${AREAS[a].hoy.toUpperCase()}</div><div class="nms">${L.map(x=>`<button data-yo="${esc(x.key)}">${esc(bonito(x.nom))}</button>`).join('')}</div>`:'';};
+ return `<div class="quien"><h2>¿Quién eres?</h2><p>Toca tu nombre. Este celular lo va a recordar y te mostrará tu horario y tus propinas.</p>${grupo('S')}${grupo('C')}<p style="margin:14px 0 0;text-align:center"><button class="lnk" data-mirar="1" style="margin:0">Solo quiero mirar el horario</button></p></div>`;
 }
 function vHoy(){
  let html='',titulo='';
@@ -208,17 +241,22 @@ function vHoy(){
 function pintar(){
  document.querySelectorAll('#vista button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.v));
  document.querySelectorAll('#area button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===st.a));
- document.getElementById('area').hidden=st.v!=='semana';
+ const elegir=!st.yo&&!st.mirar;
+ document.getElementById('vista').hidden=elegir;
+ document.getElementById('area').hidden=elegir||st.v!=='semana';
  const main=document.getElementById('main');
  if(!W.S.length&&!W.C.length){main.innerHTML='<p class="err">No se pudo leer el horario. Intenta recargar en un rato.</p>';return;}
  const {L,VIS,prox}=ciclo(W.S.length?'S':'C'); const en=VIS.filter(k=>!prox(k)); const a=L[en[0]],z=L[en[en.length-1]];
  if(a&&z) document.getElementById('sub').textContent='Ciclo '+a.dias[0].f.getDate()+' '+MES[a.dias[0].f.getMonth()]+' – '+z.dias[6].f.getDate()+' '+MES[z.dias[6].f.getMonth()];
- main.innerHTML=st.v==='semana'?vSemana():st.v==='mio'?vMio():vHoy();
+ main.innerHTML=elegir?vQuien():st.v==='semana'?vSemana():st.v==='mio'?vMio():vHoy();
  guardar();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button'); if(!b) return;
- if(b.dataset.v){st.v=b.dataset.v;pintar();}
+ if(b.dataset.yo){st.yo=b.dataset.yo;st.p=st.yo;st.mirar=false;st.a=st.yo.slice(0,1);st.k=-1;window.scrollTo(0,0);pintar();}
+ else if(b.dataset.mirar){st.mirar=true;pintar();}
+ else if(b.dataset.cambiar){st.yo='';st.mirar=false;window.scrollTo(0,0);pintar();}
+ else if(b.dataset.v){st.v=b.dataset.v;pintar();}
  else if(b.dataset.a){st.a=b.dataset.a;st.k=-1;pintar();}
  else if(b.dataset.k!==undefined){st.k=+b.dataset.k;pintar();}
 });
