@@ -80,13 +80,26 @@ select{font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1p
 @media(max-width:520px){.g th.nom{width:58px}.g td.nom{font-size:11px}.c{font-size:11px;min-height:44px}.g th b{font-size:12.5px}.g th{font-size:10.5px}}
 .weeks button.prox{border-style:dashed}
 .c.txt .ct{display:none}@media(max-width:520px){.c.txt .lg{display:none}.c.txt .ct{display:inline}}
+
+.sq h3{margin:14px 2px 6px;font-size:14px;color:var(--acc)}
+.sq .op{display:block;width:100%;text-align:left;background:var(--card);border:2px solid #17857f55;border-radius:12px;padding:11px 14px;margin-bottom:7px;font:inherit;cursor:pointer;color:var(--ink)}
+.sq .op b{display:block;font-size:15px}.sq .op small{color:var(--sub);font-size:12.5px}
+.sq label{display:block;font-size:12.5px;font-weight:800;color:var(--sub);margin:10px 2px 3px}
+.sq input,.sq select{font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;width:100%;box-sizing:border-box}
+.sq .env{margin-top:14px;width:100%;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.sq .env:disabled{opacity:.5}.sq .vol{background:none;border:0;color:var(--acc);font:inherit;font-weight:800;cursor:pointer;padding:6px 2px}
+.sq .ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+.sq .av{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:9px 12px;margin:8px 0;font-size:13px}
+.sq .mi{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--card);border-radius:10px;padding:9px 12px;margin-bottom:6px;font-size:13.5px}
+.sq .es{flex:none;border-radius:99px;padding:3px 10px;font-weight:800;font-size:12px}
+.sq .es.pendiente{background:#fef3c7}.sq .es.aprobada{background:#d1fae5}.sq .es.rechazada{background:#fee2e2}
 [hidden]{display:none!important}
 .err{background:#fef2f2;color:#991b1b;border-radius:10px;padding:12px}
 </style></head><body>
 <header><h1>Horario Ciudad de Pie</h1><p id="sub"></p></header>
 <div class="wrap">
  <div class="bar">
-  <div class="seg" id="vista"><button data-v="semana">Semana</button><button data-v="mio">Mi horario</button><button data-v="hoy">Hoy</button></div>
+  <div class="seg" id="vista"><button data-v="semana">Semana</button><button data-v="mio">Mi horario</button><button data-v="hoy">Hoy</button><button data-v="sol">Solicitudes</button></div>
   <div class="seg" id="area"><button data-a="S">Salón</button><button data-a="C">Cocina</button></div>
  </div>
  <div id="main"></div>
@@ -241,6 +254,46 @@ function vHoy(){
  });
  return html?`<div class="hoyl">${titulo}${html}</div>`:'<p class="nota">Hoy no está en el horario de la planilla.</p>';
 }
+
+// ---------- Solicitudes (v11): ausencia, cambio de turno, adelanto y vacaciones ----------
+const SOL_API='https://script.google.com/macros/s/AKfycbzKvn8Fyoun33Emzb_6GF5SBOAo3OOlKuORwDfr-rlRDnTrjNi3SO2pwsV7fgGPMMhFEg/exec';
+const sq={f:'menu',v:{},msg:'',err:'',mis:null,env:false,pid:false};
+const soyYo=()=>personas().find(x=>x.key===st.yo)||null;
+function sqMis(){const m=soyYo(); if(!m||sq.pid) return; sq.pid=true; fetch(SOL_API+'?formato=mis&q='+encodeURIComponent(bonito(m.nom)),{cache:'no-store'}).then(r=>r.json()).then(d=>{sq.pid=false;sq.mis=d.items||[];if(st.v==='sol')pintar();}).catch(()=>{sq.pid=false;sq.mis=[];if(st.v==='sol')pintar();});}
+const hoyIso=()=>hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0');
+const SQ_T={aus:'Ausencia',cam:'Cambio de turno',ade:'Adelanto',vac:'Vacaciones'};
+function vSol(){
+ const m=soyYo(); if(m&&sq.mis===null) sqMis(); if(!m) return `${quienBar()}<p class="nota">Para pedir algo, entra con tu nombre (pestaña «Mi horario»).</p>`;
+ let h=`${quienBar()}<div class="sq">`;
+ if(sq.msg) h+=`<div class="ok">${esc(sq.msg)}</div>`;
+ if(sq.f==='menu'){
+  h+=`<h3>📅 Turnos</h3><button class="op" data-sol="aus"><b>Ausencia</b><small>Permiso o días que no puedes venir</small></button><button class="op" data-sol="cam"><b>Cambio de turno</b><small>Intercambiar un turno con otra persona</small></button>`;
+  h+=`<h3>💵 Dinero y vacaciones</h3><button class="op" data-sol="ade"><b>Adelanto</b><small>Se paga el 21 de cada mes</small></button><button class="op" data-sol="vac"><b>Vacaciones</b><small>Primer y último día</small></button>`;
+  h+=`<h3>Mis solicitudes</h3>`+(sq.mis===null?'<p class="nota">Cargando…</p>':sq.mis.length?sq.mis.map(i=>`<div class="mi"><span>${esc(i.txt)}${i.nota?`<br><small style="color:var(--sub)">${esc(i.nota)}</small>`:''}</span><span class="es ${esc(i.estado)}">${i.estado==='aprobada'?'Aprobada ✓':i.estado==='rechazada'?'Rechazada':'Pendiente'}</span></div>`).join(''):'<p class="nota">Aún no has pedido nada.</p>');
+ }else{
+  const v=sq.v,f=sq.f,inp=(k,l,t,x)=>`<label>${l}</label><input data-f="${k}" type="${t||'text'}" value="${esc(v[k]||'')}" ${x||''}>`;
+  h+=`<button class="vol" data-sol="menu">← Volver</button><h3 style="margin-top:2px">${SQ_T[f]}</h3>`;
+  if(f==='aus') h+=inp('desde','Primer día','date','min="'+hoyIso()+'"')+inp('hasta','Último día (si es solo uno, déjalo vacío)','date')+inp('motivo','Motivo')+inp('reemplazo','¿Quién te reemplaza? (opcional)');
+  if(f==='cam'){const otros=personas().filter(x=>x.a===m.a&&x.key!==m.key).map(x=>bonito(x.nom)).sort((a,b)=>a.localeCompare(b,'es'));
+   h+=inp('mi','Mi turno (el día que entrego)','date')+`<label>Cambio con</label><select data-f="con"><option value="">Elige…</option>${otros.map(n=>`<option${v.con===n?' selected':''}>${esc(n)}</option>`).join('')}</select>`+inp('su','Su turno (el día que recibo)','date')+inp('motivo','Motivo');}
+  if(f==='ade') h+=inp('monto','Monto ($)','number','inputmode="numeric" min="0" step="1000"')+'<div class="av">Los adelantos se pagan el 21 de cada mes (si el 21 cae sábado o domingo, se paga el viernes antes).</div>';
+  if(f==='vac') h+=inp('desde','Primer día de vacaciones solicitado','date','min="'+hoyIso()+'"')+inp('hasta','Último día de vacaciones solicitado','date');
+  if(sq.err) h+=`<div class="err" style="margin-top:10px">${esc(sq.err)}</div>`;
+  h+=`<button class="env" data-sol="enviar"${sq.env?' disabled':''}>${sq.env?'Enviando…':'Enviar solicitud'}</button><p class="nota">Llega a Administración, que la revisa. Aquí verás si la aprueban.</p>`;
+ }
+ return h+'</div>';
+}
+function sqEnviar(){
+ const m=soyYo(),v=sq.v,f=sq.f; let d={};
+ if(f==='aus') d={desde:v.desde,hasta:v.hasta||v.desde,motivo:v.motivo,reemplazo:v.reemplazo};
+ if(f==='cam') d={mi:v.mi,su:v.su,con:v.con,motivo:v.motivo};
+ if(f==='ade') d={monto:v.monto};
+ if(f==='vac') d={desde:v.desde,hasta:v.hasta};
+ sq.env=true;sq.err='';pintar();
+ fetch(SOL_API+'?formato=solicitar&d='+encodeURIComponent(JSON.stringify({tipo:f,persona:bonito(m.nom),area:m.a,datos:d})),{cache:'no-store'}).then(r=>r.json()).then(r=>{
+  sq.env=false; if(r.ok){sq.msg='Solicitud enviada ✓ Administración la va a revisar.';sq.f='menu';sq.v={};sq.mis=null;sqMis();} else sq.err=r.msg||'No se pudo enviar.'; pintar();
+ }).catch(()=>{sq.env=false;sq.err='No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.';pintar();});
+}
 function pintar(){
  document.querySelectorAll('#vista button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.v));
  document.querySelectorAll('#area button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===st.a));
@@ -251,7 +304,7 @@ function pintar(){
  if(!W.S.length&&!W.C.length){main.innerHTML='<p class="err">No se pudo leer el horario. Intenta recargar en un rato.</p>';return;}
  const {L,VIS,prox,ant}=ciclo(W.S.length?'S':'C'); const en=VIS.filter(k=>!prox(k)&&!ant(k)); const a=L[en[0]],z=L[en[en.length-1]];
  if(a&&z) document.getElementById('sub').textContent='Ciclo '+a.dias[0].f.getDate()+' '+MES[a.dias[0].f.getMonth()]+' – '+z.dias[6].f.getDate()+' '+MES[z.dias[6].f.getMonth()];
- main.innerHTML=elegir?vQuien():st.v==='semana'?vSemana():st.v==='mio'?vMio():vHoy();
+ main.innerHTML=elegir?vQuien():st.v==='semana'?vSemana():st.v==='mio'?vMio():st.v==='sol'?vSol():vHoy();
  guardar();
 }
 document.addEventListener('click',e=>{
@@ -259,10 +312,12 @@ document.addEventListener('click',e=>{
  if(b.dataset.yo){st.yo=b.dataset.yo;st.p=st.yo;st.mirar=false;st.a=st.yo.slice(0,1);st.k=-1;window.scrollTo(0,0);pintar();}
  else if(b.dataset.mirar){st.mirar=true;pintar();}
  else if(b.dataset.cambiar){st.yo='';st.mirar=false;window.scrollTo(0,0);pintar();}
- else if(b.dataset.v){st.v=b.dataset.v;pintar();}
+ else if(b.dataset.sol){const k=b.dataset.sol;sq.msg='';sq.err='';if(k==='enviar')sqEnviar();else{sq.f=k;if(k!=='menu')sq.v={};pintar();}}
+ else if(b.dataset.v){st.v=b.dataset.v;if(st.v==='sol'){sq.f='menu';sq.msg='';sq.mis=null;sqMis();}pintar();}
  else if(b.dataset.a){st.a=b.dataset.a;st.k=-1;pintar();}
  else if(b.dataset.k!==undefined){st.k=+b.dataset.k;pintar();}
 });
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.f)sq.v[e.target.dataset.f]=e.target.value;});
 document.addEventListener('change',e=>{if(e.target.id==='per'){st.p=e.target.value;pintar();}});
 pintar();
 }
