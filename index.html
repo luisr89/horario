@@ -137,7 +137,10 @@ function ciclo(a){
  if(sh<0) sh=L.findIndex(b=>b.dias[0].f>hoy); if(sh<0) sh=Math.max(0,L.length-1);
  const cid=k=>L[k]?(L[k].cic||String(Math.floor(k/4))):'';   // v9: cada semana dice en qué ciclo va (los ciclos pueden tener 5 semanas)
  const c=cid(sh);
- return {L,semHoy:sh,VIS:L.map((_,k)=>k).filter(k=>cid(k)>=c),prox:k=>cid(k)>c,nro:k=>{let n=1;while(k-n>=0&&cid(k-n)===cid(k))n++;return n;}};
+ // v10: solo el ciclo en curso; en su primera semana se suma el ciclo anterior y en la última el siguiente
+ const ult=!!L[sh+1]&&cid(sh+1)!==c, pri=sh>0&&cid(sh-1)!==c;
+ const cs=ult?cid(sh+1):null, ca=pri?cid(sh-1):null, vec=k=>(cs!==null&&cid(k)===cs)||(ca!==null&&cid(k)===ca);
+ return {L,semHoy:sh,VIS:L.map((_,k)=>k).filter(k=>cid(k)===c||vec(k)),prox:k=>cid(k)>c,ant:k=>cid(k)<c,nro:k=>{let n=1;while(k-n>=0&&cid(k-n)===cid(k))n++;return n;}};
 }
 let st={v:'semana',a:'S',k:-1,p:'',yo:'',mirar:false};
 try{const g=JSON.parse(localStorage.getItem('cdp-horario')||'{}');if(g.v)st.v=g.v;if(g.p)st.p=g.p;if(g.a&&W[g.a]&&W[g.a].length)st.a=g.a;if(g.yo)st.yo=g.yo;if(g.mirar)st.mirar=true;}catch(e){}
@@ -168,10 +171,10 @@ function leyenda(a){
  return `<div class="ley">${AREAS[a].roles.map(k=>`<span><i style="background:${COL[k]}"></i>${ROL[k]}</span>`).join('')}<span><b class="tgl">prueba</b><b class="tgl">extra</b><b class="tgl">cambio</b>en la esquina: turno de prueba, turno extra o cambio de turno</span>${a==='S'?'<span><i style="background:linear-gradient(135deg,#e6c300 0 30%,#46bdc6 30%)"></i>Esquina: su puesto original (cubrió a la encargada)</span>':''}<span><i style="background:repeating-linear-gradient(135deg,#eceef1 0 5px,#dfe2e6 5px 10px)"></i>Permiso, vacaciones, cambio</span><span><i style="background:#d33;width:8px"></i>Feriado</span></div>`;
 }
 function vSemana(){
- const {L,semHoy,VIS,prox,nro}=ciclo(st.a);
+ const {L,semHoy,VIS,prox,ant,nro}=ciclo(st.a);
  if(!VIS.includes(st.k)) st.k=semHoy;
  const b=L[st.k];
- const chips=VIS.map(k=>`<button data-k="${k}" class="${prox(k)?'prox':''}" aria-pressed="${k===st.k}">${prox(k)?'Próx. ':''}S${nro(k)}<small>${etq(L[k])}</small></button>`).join('');
+ const chips=VIS.map(k=>`<button data-k="${k}" class="${prox(k)||ant(k)?'prox':''}" aria-pressed="${k===st.k}">${prox(k)?'Próx. ':ant(k)?'Ant. ':''}S${nro(k)}<small>${etq(L[k])}</small></button>`).join('');
  const th=b.dias.map((d,i)=>`<th class="${d.fer?'fer ':''}${mismo(d.f,hoy)?'hoy':''}">${DN[i]}<b>${d.f.getDate()}</b></th>`).join('');
  const filas=b.gente.map(p=>`<tr${st.yo===st.a+':'+nomK(p.nom)?' class="yo"':''}><td class="nom"><i style="${fondo(p.nb)}"></i>${esc(bonito(p.nom))}</td>${p.t.map((x,i)=>`<td>${celda(x,mismo(b.dias[i].f,hoy))}</td>`).join('')}</tr>`).join('');
  return `${quienBar()}<div class="weeks">${chips}</div>${prox(st.k)?'<p class="nota" style="margin:0 2px 8px">Próximo ciclo: todavía en preparación, puede cambiar.</p>':''}<div class="card"><table class="g"><thead><tr><th class="nom"></th>${th}</tr></thead><tbody>${filas}</tbody></table></div>${leyenda(st.a)}`;
@@ -189,12 +192,12 @@ function vMio(){
  const ps=personas(); if(!ps.some(x=>x.key===st.p)) st.p=ps.length?ps[0].key:'';
  if(st.yo&&!ps.some(x=>x.key===st.yo)) return quienBar()+'<p class="nota">No apareces en el horario de este ciclo ni del próximo.</p>';
  const yo=ps.find(x=>x.key===(st.yo||st.p)); if(!yo) return '<p class="nota">No hay personas en el horario.</p>';
- const {L,VIS,prox,nro}=ciclo(yo.a);
+ const {L,VIS,prox,ant,nro}=ciclo(yo.a);
  let html=st.yo?quienBar():`${quienBar()}<div class="bar"><label for="per" style="font-weight:800">Persona</label><select id="per">${ps.map(x=>`<option value="${esc(x.key)}"${x.key===st.p?' selected':''}>${esc(x.et)}</option>`).join('')}</select></div>`;
  VIS.forEach(k=>{
   const b=L[k],p=b.gente.find(g=>nomK(g.nom)===nomK(yo.nom));
   let semP=0,semN=0;
-  html+=`<div class="sem">${prox(k)?'Próximo ciclo · semana '+nro(k)+' (en preparación)':'Semana '+nro(k)} · ${etq(b)}</div><div class="dias">`;
+  html+=`<div class="sem">${prox(k)?'Próximo ciclo · semana '+nro(k)+' (en preparación)':ant(k)?'Ciclo anterior · semana '+nro(k):'Semana '+nro(k)} · ${etq(b)}</div><div class="dias">`;
   for(let i=0;i<7;i++){
    const f=b.dias[i].f,x=p?p.t[i]:null,h=mismo(f,hoy);
    let cont;
@@ -246,7 +249,7 @@ function pintar(){
  document.getElementById('area').hidden=elegir||st.v!=='semana';
  const main=document.getElementById('main');
  if(!W.S.length&&!W.C.length){main.innerHTML='<p class="err">No se pudo leer el horario. Intenta recargar en un rato.</p>';return;}
- const {L,VIS,prox}=ciclo(W.S.length?'S':'C'); const en=VIS.filter(k=>!prox(k)); const a=L[en[0]],z=L[en[en.length-1]];
+ const {L,VIS,prox,ant}=ciclo(W.S.length?'S':'C'); const en=VIS.filter(k=>!prox(k)&&!ant(k)); const a=L[en[0]],z=L[en[en.length-1]];
  if(a&&z) document.getElementById('sub').textContent='Ciclo '+a.dias[0].f.getDate()+' '+MES[a.dias[0].f.getMonth()]+' – '+z.dias[6].f.getDate()+' '+MES[z.dias[6].f.getMonth()];
  main.innerHTML=elegir?vQuien():st.v==='semana'?vSemana():st.v==='mio'?vMio():vHoy();
  guardar();
