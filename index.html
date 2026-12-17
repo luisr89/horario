@@ -100,7 +100,7 @@ select{font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1p
 <header><h1>Horario Ciudad de Pie</h1><p id="sub"></p></header>
 <div class="wrap">
  <div class="bar">
-  <div class="seg" id="vista"><button data-v="semana">Semana</button><button data-v="mio">Mi horario</button><button data-v="hoy">Hoy</button><button data-v="sol">Solicitudes</button></div>
+  <div class="seg" id="vista"><button data-v="semana">Semana</button><button data-v="hoy">Hoy</button><button data-v="mio">Mi horario</button><button data-v="sol">Solicitudes</button></div>
   <div class="seg" id="area"><button data-a="S">Salón</button><button data-a="C">Cocina</button></div>
  </div>
  <div id="main"></div>
@@ -275,7 +275,10 @@ function vSol(){
  if(sq.f==='menu'){
   h+=`<h3>📅 Turnos</h3><button class="op" data-sol="aus"><b>Ausencia</b><small>Permiso o días que no puedes venir</small></button><button class="op" data-sol="cam"><b>Cambio de turno</b><small>Intercambiar un turno con otra persona</small></button>`;
   h+=`<h3>💵 Dinero y vacaciones</h3><button class="op" data-sol="ade"><b>Adelanto</b><small>Se paga el 21 de cada mes</small></button><button class="op" data-sol="vac"><b>Vacaciones</b><small>Primer y último día</small></button>`;
-  h+=`<h3>Mis solicitudes</h3>`+(sq.mis===null?'<p class="nota">Cargando…</p>':sq.mis.length?sq.mis.map(i=>`<div class="mi"><span>${esc(i.txt)}${i.nota?`<br><small style="color:var(--sub)">${esc(i.nota)}</small>`:''}</span><span class="es ${esc(i.estado)}">${i.tipo==='ade'?(i.estado==='aprobada'?'Pagado ✓':i.estado==='rechazada'?'Descartado':'Por pagar'):(i.estado==='aprobada'?'Aprobada ✓':i.estado==='rechazada'?'Rechazada':'Pendiente')}</span></div>`).join(''):'<p class="nota">Aún no has pedido nada.</p>');
+  const itM=i=>`<div class="mi"><span>${esc(i.txt)}${i.nota?`<br><small style="color:var(--sub)">${esc(i.nota)}</small>`:''}</span><span class="es ${esc(i.estado)}">${i.tipo==='ade'?(i.estado==='aprobada'?'Pagado ✓':i.estado==='rechazada'?'Descartado':'Por pagar'):(i.estado==='aprobada'?'Aprobada ✓':i.estado==='rechazada'?'Rechazada':'Pendiente')}</span></div>`;
+  const itV=v=>`<div class="mi"><span>${v.t==='vac'?'🏖':'💵'} ${esc(v.txt)}</span><b class="${v.est==='por aprobar'||v.est==='por pagar'?'pend':'ok'}">${esc(v.est)}</b></div>`;
+  const rest=(sq.mis||[]).filter(i=>(i.tipo!=='vac'&&i.tipo!=='ade')||i.estado==='rechazada'), vig=sq.vig||[];   // v13: vacaciones y adelantos vigentes (Excel + esta página) salen de «vigentes»
+  h+=`<h3>Mis solicitudes</h3>`+((sq.mis===null||sq.vig===null)?'<p class="nota">Cargando…</p>':(vig.length||rest.length)?vig.map(itV).join('')+rest.map(itM).join(''):'<p class="nota">Aún no has pedido nada.</p>');
  }else{
   const v=sq.v,f=sq.f,inp=(k,l,t,x)=>`<label>${l}</label><input data-f="${k}" type="${t||'text'}" value="${esc(v[k]||'')}" ${x||''}>`;
   h+=`<button class="vol" data-sol="menu">← Volver</button><h3 style="margin-top:2px">${SQ_T[f]}</h3>`;
