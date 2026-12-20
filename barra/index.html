@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta name="theme-color" content="#f6b26b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pedido barra">
+<title>Pedido de barra · Ciudad de Pie</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f5f7;color:#1f2937;padding-bottom:90px}
+  header{background:#f6b26b;padding:14px 16px 10px}
+  header h1{margin:0;font-size:1.25rem}
+  header .sub{font-size:.8rem;color:#5b3a10;margin-top:2px}
+  .barra{display:flex;gap:6px;padding:10px 12px 4px;flex-wrap:wrap;align-items:center}
+  .barra button{border:1px solid #cbd5e1;background:#fff;border-radius:16px;padding:6px 12px;font-size:.82rem}
+  .barra button.on{background:#0f766e;border-color:#0f766e;color:#fff;font-weight:600}
+  .buscar{width:calc(100% - 24px);margin:6px 12px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:.95rem}
+  .rep{margin:4px 12px 0;padding:9px;border:1px dashed #0f766e;border-radius:10px;background:#ecfdf5;color:#0f766e;width:calc(100% - 24px);font-size:.85rem}
+  h2{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:#9a3412;margin:14px 16px 4px}
+  .card{background:#fff;border-radius:12px;margin:8px 12px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid #e5e7eb}
+  .card.on{background:#fffbeb;border-color:#fcd34d}
+  .card .t{flex:1;min-width:0}
+  .card .n{font-weight:600;font-size:1rem}
+  .card .m{font-size:.74rem;color:#6b7280;margin-top:2px}
+  .card .eq{font-size:.76rem;color:#0f766e;font-weight:600;margin-top:2px}
+  .st{display:flex;align-items:center;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;background:#fff}
+  .st button{width:40px;height:44px;border:0;background:#f3f4f6;font-size:1.3rem}
+  .st .v{min-width:62px;text-align:center;font-weight:700;font-size:1.05rem;padding:0 4px;line-height:1.1}
+  .st .v small{display:block;font-weight:400;font-size:.62rem;color:#6b7280}
+  .chips{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .chips button{border:1px solid #0f766e;color:#0f766e;background:#fff;border-radius:14px;padding:3px 10px;font-size:.78rem}
+  .pie{position:fixed;left:0;right:0;bottom:0;padding:10px 12px;background:#fff;border-top:1px solid #e5e7eb}
+  .pie button{width:100%;padding:14px;border:0;border-radius:12px;background:#0f766e;color:#fff;font-size:1rem;font-weight:700}
+  .pie button:disabled{background:#9ca3af}
+  .prov{background:#fff;margin:10px 12px;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden}
+  .prov .h{background:#fef3c7;padding:10px 12px;font-weight:700;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .prov .h small{font-weight:400;color:#92400e}
+  .prov .l{padding:7px 12px;border-top:1px solid #f1f5f9;display:flex;justify-content:space-between;gap:8px;font-size:.92rem}
+  .prov .ll{padding:10px 12px;border-top:1px solid #f1f5f9;background:#fffbeb}
+  .prov .ll.falta{background:#fef2f2}
+  .prov .ll b{font-size:.85rem}
+  .prov .ll .chips{margin-top:6px}
+  .prov .ll .chips button.on{background:#0f766e;color:#fff}
+  .nota{margin:14px 16px;font-size:.85rem;color:#6b7280}
+  .ok{margin:40px 20px;text-align:center}
+  .ok b{font-size:1.2rem}
+  .sec{display:none}.sec.on{display:block}
+  .err{margin:20px 16px;padding:12px;background:#fef2f2;color:#991b1b;border-radius:10px}
+</style>
+</head>
+<body>
+<header><h1>🍹 Pedido de barra</h1><div class="sub" id="sub">Cargando…</div></header>
+
+<div id="vLista" class="sec">
+  <div class="barra" id="orden">
+    <button data-o="grupo" class="on">Por grupo</button><button data-o="az">A–Z</button><button data-o="prov">Por proveedor</button>
+  </div>
+  <input class="buscar" id="q" type="search" placeholder="Buscar producto…" autocomplete="off">
+  <div id="repWrap"></div>
+  <div id="lista"></div>
+  <div class="pie"><button id="sig" disabled>Siguiente: ¿cuándo llega cada pedido?</button></div>
+</div>
+
+<div id="vFechas" class="sec">
+  <div class="barra"><button id="atras">← Volver al pedido</button></div>
+  <div id="provs"></div>
+  <p class="nota">Elige el día en que llega cada pedido. Sin fecha no se puede enviar. El pedido llega a Caja «por confirmar» y la encargada lo revisa.</p>
+  <div class="pie"><button id="enviar" disabled>Enviar pedido</button></div>
+</div>
+
+<div id="vFin" class="sec"><div class="ok"><div style="font-size:3rem">✅</div><b>Pedido enviado</b><p id="finTxt"></p><button class="rep" id="nuevo">Hacer otro pedido</button></div></div>
+<div id="vErr" class="sec"><div class="err" id="errTxt"></div></div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbzKvn8Fyoun33Emzb_6GF5SBOAo3OOlKuORwDfr-rlRDnTrjNi3SO2pwsV7fgGPMMhFEg/exec';
+const $ = id => document.getElementById(id);
+let D = null, cant = {}, orden = 'grupo', filtro = '', llegadas = {};
+const KEY = 'cdp-barra.pedido';
+const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const peso = n => '$' + Math.round(n).toLocaleString('es-CL');
+const num = n => { const r = Math.round(n * 100) / 100; return String(r).replace('.', ','); };
+function ver(id) { document.querySelectorAll('.sec').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
+function guardar() { try { localStorage.setItem(KEY, JSON.stringify(cant)); } catch (e) {} }
+function paso(it) { return it.a ? (it.a.mitad ? it.a.tam / 2 : it.a.tam) : 1; }
+function cambiar(it, delta) { const v = Math.max(0, Math.round(((cant[it.ing] || 0) + delta) * 1000) / 1000); if (v) cant[it.ing] = v; else delete cant[it.ing]; guardar(); pintar(); }
+function texto(it, v) {   // 1½ maletas · = 36 un
+  if (it.a) { const g = v / it.a.tam, ent = Math.floor(g + 1e-9), mit = Math.abs(g - ent - 0.5) < 1e-6, t = (mit ? (ent ? ent + '½' : '½') : num(g)); return { v: t, u: it.a.nom + (g > 1 && !mit ? 's' : ''), eq: '= ' + num(v) + ' ' + it.u }; }
+  return { v: num(v), u: it.u, eq: '' };
+}
+function tarjeta(it) {
+  const v = cant[it.ing] || 0, c = document.createElement('div'); c.className = 'card' + (v ? ' on' : '');
+  const t = document.createElement('div'); t.className = 't';
+  const n = document.createElement('div'); n.className = 'n'; n.textContent = it.n; t.appendChild(n);
+  const m = document.createElement('div'); m.className = 'm';
+  m.textContent = (it.stock !== null && it.stock !== undefined ? 'En Fudo ' + num(it.stock) + ' ' + it.u : 'Sin stock en Fudo') + (it.uso ? ' · uso ' + num(it.uso) + '/sem' : '') + (orden !== 'prov' && it.prov ? ' · ' + it.prov : '');
+  t.appendChild(m);
+  if (v && it.a) { const e = document.createElement('div'); e.className = 'eq'; e.textContent = texto(it, v).eq; t.appendChild(e); }
+  if (it.a) {
+    const ch = document.createElement('div'); ch.className = 'chips';
+    const b1 = document.createElement('button'); b1.textContent = '+1 ' + it.a.nom; b1.onclick = () => cambiar(it, it.a.tam); ch.appendChild(b1);
+    if (it.a.mitad) { const b2 = document.createElement('button'); b2.textContent = '+½'; b2.onclick = () => cambiar(it, it.a.tam / 2); ch.appendChild(b2); }
+    t.appendChild(ch);
+  }
+  c.appendChild(t);
+  const s = document.createElement('div'); s.className = 'st';
+  const mn = document.createElement('button'); mn.textContent = '−'; mn.onclick = () => cambiar(it, -paso(it));
+  const val = document.createElement('div'); val.className = 'v'; const x = v ? texto(it, v) : { v: '0', u: it.a ? it.a.nom : it.u };
+  val.innerHTML = '<span></span><small></small>'; val.firstChild.textContent = x.v; val.lastChild.textContent = x.u;
+  val.onclick = () => { const r = prompt('¿Cuántos ' + it.u + '? (cantidad exacta)', v ? num(v) : ''); if (r === null) return; const k = parseFloat(String(r).replace(',', '.')); if (k >= 0) { if (k) cant[it.ing] = k; else delete cant[it.ing]; guardar(); pintar(); } };
+  const mas = document.createElement('button'); mas.textContent = '+'; mas.onclick = () => cambiar(it, paso(it));
+  s.appendChild(mn); s.appendChild(val); s.appendChild(mas); c.appendChild(s);
+  return c;
+}
+function pintar() {
+  const cont = $('lista'); cont.innerHTML = '';
+  const q = norm(filtro), L = D.items.filter(i => !q || norm(i.n).indexOf(q) >= 0 || norm(i.prov).indexOf(q) >= 0);
+  const clave = i => orden === 'prov' ? (i.prov || 'Sin proveedor') : orden === 'grupo' ? (i.g || 'Otros') : '';
+  const gs = {}; L.forEach(i => { (gs[clave(i)] = gs[clave(i)] || []).push(i); });
+  Object.keys(gs).sort((a, b) => a.localeCompare(b, 'es')).forEach(g => {
+    if (g) { const h = document.createElement('h2'); h.textContent = g; cont.appendChild(h); }
+    gs[g].sort((a, b) => a.n.localeCompare(b.n, 'es')).forEach(i => cont.appendChild(tarjeta(i)));
+  });
+  if (!L.length) cont.innerHTML = '<p class="nota">No hay productos con ese nombre.</p>';
+  const n = Object.keys(cant).length; $('sig').disabled = !n; $('sig').textContent = n ? 'Siguiente: ¿cuándo llega cada pedido? (' + n + ' producto' + (n > 1 ? 's' : '') + ')' : 'Elige al menos un producto';
+}
+function itemsPedido() { return D.items.filter(i => cant[i.ing]); }
+function fechaIso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function fechaTxt(iso) { const d = new Date(iso + 'T12:00:00'); return ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][d.getDay()] + ' ' + d.getDate() + ' ' + ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][d.getMonth()]; }
+function pintarFechas() {
+  const cont = $('provs'); cont.innerHTML = ''; const P = {};
+  itemsPedido().forEach(i => { (P[i.prov || ''] = P[i.prov || ''] || []).push(i); });
+  Object.keys(P).sort((a, b) => a.localeCompare(b, 'es')).forEach(p => {
+    const tot = P[p].reduce((a, i) => a + (i.ult ? i.ult.pu * cant[i.ing] : 0), 0);
+    const b = document.createElement('div'); b.className = 'prov';
+    b.innerHTML = '<div class="h"><span></span><small></small></div>'; b.firstChild.firstChild.textContent = p || 'Sin proveedor conocido';
+    b.firstChild.lastChild.textContent = P[p].length + ' producto' + (P[p].length > 1 ? 's' : '') + (tot ? ' · ≈ ' + peso(tot) + ' sin IVA' : '');
+    P[p].sort((a, b) => a.n.localeCompare(b.n, 'es')).forEach(i => { const x = texto(i, cant[i.ing]), l = document.createElement('div'); l.className = 'l'; l.innerHTML = '<span></span><b></b>'; l.firstChild.textContent = i.n; l.lastChild.textContent = x.v + ' ' + x.u + (x.eq ? ' (' + x.eq.slice(2) + ')' : ''); b.appendChild(l); });
+    const ll = document.createElement('div'); ll.className = 'll' + (llegadas[p] ? '' : ' falta'); ll.innerHTML = '<b>📅 Llega:</b><div class="chips"></div>';
+    const ch = ll.lastChild, hoy = new Date();
+    [1, 2, 3].forEach(k => { const d = new Date(hoy.getTime() + k * 864e5), f = fechaIso(d), bt = document.createElement('button'); bt.textContent = (k === 1 ? 'Mañana ' : '') + fechaTxt(f); if (llegadas[p] === f) bt.className = 'on'; bt.onclick = () => { llegadas[p] = f; pintarFechas(); }; ch.appendChild(bt); });
+    const ot = document.createElement('input'); ot.type = 'date'; ot.min = fechaIso(hoy); ot.style.cssText = 'border:1px solid #0f766e;border-radius:14px;padding:3px 8px;font-size:.78rem'; if (llegadas[p] && [1, 2, 3].every(k => llegadas[p] !== fechaIso(new Date(hoy.getTime() + k * 864e5)))) ot.value = llegadas[p]; ot.onchange = () => { if (ot.value) { llegadas[p] = ot.value; pintarFechas(); } }; ch.appendChild(ot);
+    b.appendChild(ll); cont.appendChild(b);
+  });
+  const falta = Object.keys(P).some(p => !llegadas[p]); $('enviar').disabled = falta; $('enviar').textContent = falta ? 'Falta la fecha de llegada' : 'Enviar pedido';
+}
+function enviar() {
+  $('enviar').disabled = true; $('enviar').textContent = 'Enviando…';
+  const items = itemsPedido().map(i => ({ ing: i.ing, n: i.n, cant: cant[i.ing], u: i.u, prov: i.prov || '', pu: i.ult ? i.ult.pu : 0, a: i.a ? { nom: i.a.nom, tam: i.a.tam } : null }));
+  const ll = {}; items.forEach(i => { ll[i.prov] = llegadas[i.prov]; });
+  fetch(API + '?formato=barraenviar&d=' + encodeURIComponent(JSON.stringify({ items: items, llegadas: ll })), { cache: 'no-store' }).then(r => r.json()).then(r => {
+    if (!r.ok) throw new Error(r.msg || 'No se pudo enviar');
+    cant = {}; llegadas = {}; guardar(); $('finTxt').textContent = r.n + ' productos enviados. Llegan a Caja «por confirmar».'; ver('vFin');
+  }).catch(e => { alert('No se pudo enviar el pedido: ' + e.message + '\nRevisa la conexión e intenta de nuevo.'); pintarFechas(); });
+}
+function iniciar() {
+  fetch(API + '?formato=barra', { cache: 'no-store' }).then(r => r.json()).then(d => {
+    if (!d.ok) throw new Error(d.msg);
+    D = d; try { cant = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { cant = {}; }
+    Object.keys(cant).forEach(k => { if (!D.items.some(i => i.ing === k)) delete cant[k]; });
+    $('sub').textContent = 'Stock de Fudo de hoy ' + new Date(d.ts).toTimeString().slice(0, 5) + ' · ' + d.version;
+    if (d.ultimo && Object.keys(d.ultimo.cant).length) {
+      const b = document.createElement('button'); b.className = 'rep'; b.textContent = '↻ Partir del pedido anterior (' + Object.keys(d.ultimo.cant).length + ' productos, ' + d.ultimo.f.slice(8) + '/' + d.ultimo.f.slice(5, 7) + ')';
+      b.onclick = () => { cant = {}; Object.keys(d.ultimo.cant).forEach(k => { if (D.items.some(i => i.ing === k)) cant[k] = d.ultimo.cant[k]; }); guardar(); pintar(); };
+      $('repWrap').appendChild(b);
+    }
+    ver('vLista'); pintar();
+  }).catch(e => { $('errTxt').textContent = 'No se pudo cargar: ' + e.message; ver('vErr'); });
+}
+document.querySelectorAll('#orden button').forEach(b => b.onclick = () => { orden = b.dataset.o; document.querySelectorAll('#orden button').forEach(x => x.classList.toggle('on', x === b)); pintar(); });
+$('q').oninput = () => { filtro = $('q').value; pintar(); };
+$('sig').onclick = () => { pintarFechas(); ver('vFechas'); };
+$('atras').onclick = () => ver('vLista');
+$('enviar').onclick = enviar;
+$('nuevo').onclick = () => { ver('vLista'); pintar(); };
+iniciar();
+</script>
+</body>
+</html>
