@@ -119,8 +119,10 @@ const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','di
 const DN=['lun','mar','mié','jue','vie','sáb','dom'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nrm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+const APE_FIJO={fran:'Leiva',ivonne:'Gamboa'};   // dichos por Luis (19 dic 2026); se usan antes que el Excel
 const apellidoDe=nom=>{ // apellido(s) de la persona según el Excel de trabajadores; '' si no hay uno seguro
  const k=nrm(nom),p=k.split(' ')[0]; if(!p) return '';
+ if(APE_FIJO[k]) return APE_FIJO[k];
  const quitar=full=>full.split(' ').slice(1).join(' ');
  const al=APE.alias&&APE.alias[p]; if(al&&k.indexOf(' ')<0) return quitar(al);
  const N=APE.n||[]; let c=N.filter(f=>nrm(f)===k); if(c.length===1) return quitar(c[0]);
@@ -257,7 +259,8 @@ function quienBar(){
 }
 function vQuien(){   // la primera vez (v9): se elige el nombre; el celular lo recuerda
  const ps=personas();
- const grupo=a=>{const L=ps.filter(x=>x.a===a);return L.length?`<div class="ar">${AREAS[a].hoy.toUpperCase()}</div><div class="nms">${L.map(x=>{const ap=apellidoDe(x.nom),nb=bonito(x.nom);const mostrar=ap&&nrm(nb).indexOf(nrm(ap))<0;return `<button data-yo="${esc(x.key)}">${esc(nb)}${mostrar?`<small>${esc(bonito(ap))}</small>`:''}</button>`;}).join('')}</div>`:'';};
+ const grupo=a=>{const L=ps.filter(x=>x.a===a);return L.length?`<div class="ar">${AREAS[a].hoy.toUpperCase()}</div><div class="nms">${L.map(x=>{const nb0=bonito(x.nom),pp=nb0.split(' ');let nb=nb0,ap=apellidoDe(x.nom);if(pp.length>1){nb=pp[0];ap=pp.slice(1).join(' ');}   // «Matías Gómez» → Matías / Gómez, como los demás
+ return `<button data-yo="${esc(x.key)}">${esc(nb)}${ap?`<small>${esc(bonito(ap))}</small>`:''}</button>`;}).join('')}</div>`:'';};
  return `<div class="quien"><h2>¿Quién eres?</h2><p>Toca tu nombre. Este celular lo va a recordar y te mostrará tu horario y tus propinas.</p>${grupo('S')}${grupo('C')}<p style="margin:14px 0 0;text-align:center"><button class="lnk" data-mirar="1" style="margin:0">Solo quiero mirar el horario</button></p></div>`;
 }
 function vHoy(){
