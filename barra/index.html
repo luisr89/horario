@@ -34,6 +34,7 @@
   .st button{width:40px;height:44px;border:0;background:#f3f4f6;font-size:1.3rem}
   .st .v{min-width:62px;text-align:center;font-weight:700;font-size:1.05rem;padding:0 4px;line-height:1.1}
   .st .v small{display:block;font-weight:400;font-size:.62rem;color:#6b7280}
+  .opc{margin-top:5px;width:100%;border:1px solid #e5e7eb;border-radius:8px;padding:5px 8px;font-size:.8rem;background:#fffdf5}
   .chips{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
   .chips button{border:1px solid #0f766e;color:#0f766e;background:#fff;border-radius:14px;padding:3px 10px;font-size:.78rem}
   .pie{position:fixed;left:0;right:0;bottom:0;padding:10px 12px;background:#fff;border-top:1px solid #e5e7eb}
@@ -75,18 +76,14 @@
 const API = 'https://script.google.com/macros/s/AKfycbzKvn8Fyoun33Emzb_6GF5SBOAo3OOlKuORwDfr-rlRDnTrjNi3SO2pwsV7fgGPMMhFEg/exec';
 const $ = id => document.getElementById(id);
 let D = null, cant = {}, orden = 'grupo', filtro = '';
-const KEY = 'cdp-barra.pedido';
+const KEY = 'cdp-barra.pedido', KEYT = 'cdp-barra.textos';
+let txt = {};
 const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const peso = n => '$' + Math.round(n).toLocaleString('es-CL');
 const num = n => { const r = Math.round(n * 100) / 100; return String(r).replace('.', ','); };
 function ver(id) { document.querySelectorAll('.sec').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
-function guardar() { try { localStorage.setItem(KEY, JSON.stringify(cant)); } catch (e) {} }
-function paso(it) { return it.a ? (it.a.mitad ? it.a.tam / 2 : it.a.tam) : 1; }
-function cambiar(it, delta) { const v = Math.max(0, Math.round(((cant[it.ing] || 0) + delta) * 1000) / 1000); if (v) cant[it.ing] = v; else delete cant[it.ing]; guardar(); pintar(); }
-function texto(it, v) {   // 1½ maletas · = 36 un
-  if (it.a) { const g = v / it.a.tam, ent = Math.floor(g + 1e-9), mit = Math.abs(g - ent - 0.5) < 1e-6, t = (mit ? (ent ? ent + '½' : '½') : num(g)); return { v: t, u: it.a.nom + (g > 1 && !mit ? 's' : ''), eq: '= ' + num(v) + ' ' + it.u }; }
-  return { v: num(v), u: it.u, eq: '' };
-}
+function guardar() { try { localStorage.setItem(KEY, JSON.stringify(cant)); localStorage.setItem(KEYT, JSON.stringify(txt)); } catch (e) {} }
+function cambiar(it, delta) { const v = Math.max(0, Math.round(((cant[it.ing] || 0) + delta) * 1000) / 1000); if (v) cant[it.ing] = v; else { delete cant[it.ing]; delete txt[it.ing]; } guardar(); pintar(); }
 function tarjeta(it) {
   const v = cant[it.ing] || 0, c = document.createElement('div'); c.className = 'card' + (v ? ' on' : '');
   const t = document.createElement('div'); t.className = 't';
@@ -94,20 +91,16 @@ function tarjeta(it) {
   const m = document.createElement('div'); m.className = 'm';
   m.textContent = (it.stock !== null && it.stock !== undefined ? 'En Fudo ' + num(it.stock) + ' ' + it.u : 'Sin stock en Fudo') + (it.uso ? ' · uso ' + num(it.uso) + '/sem' : '') + (orden !== 'prov' && it.prov ? ' · ' + it.prov : '');
   t.appendChild(m);
-  if (v && it.a) { const e = document.createElement('div'); e.className = 'eq'; e.textContent = texto(it, v).eq; t.appendChild(e); }
-  if (it.a) {
-    const ch = document.createElement('div'); ch.className = 'chips';
-    const b1 = document.createElement('button'); b1.textContent = '+1 ' + it.a.nom; b1.onclick = () => cambiar(it, it.a.tam); ch.appendChild(b1);
-    if (it.a.mitad) { const b2 = document.createElement('button'); b2.textContent = '+½'; b2.onclick = () => cambiar(it, it.a.tam / 2); ch.appendChild(b2); }
-    t.appendChild(ch);
+  if (v) {
+    const o = document.createElement('input'); o.className = 'opc'; o.type = 'text'; o.maxLength = 20; o.placeholder = 'opcional: maletas, botellas…'; o.value = txt[it.ing] || '';
+    o.oninput = () => { txt[it.ing] = o.value; guardar(); }; t.appendChild(o);
   }
   c.appendChild(t);
   const s = document.createElement('div'); s.className = 'st';
-  const mn = document.createElement('button'); mn.textContent = '−'; mn.onclick = () => cambiar(it, -paso(it));
-  const val = document.createElement('div'); val.className = 'v'; const x = v ? texto(it, v) : { v: '0', u: it.a ? it.a.nom : it.u };
-  val.innerHTML = '<span></span><small></small>'; val.firstChild.textContent = x.v; val.lastChild.textContent = x.u;
-  val.onclick = () => { const r = prompt('¿Cuántos ' + it.u + '? (cantidad exacta)', v ? num(v) : ''); if (r === null) return; const k = parseFloat(String(r).replace(',', '.')); if (k >= 0) { if (k) cant[it.ing] = k; else delete cant[it.ing]; guardar(); pintar(); } };
-  const mas = document.createElement('button'); mas.textContent = '+'; mas.onclick = () => cambiar(it, paso(it));
+  const mn = document.createElement('button'); mn.textContent = '−'; mn.onclick = () => cambiar(it, -1);
+  const val = document.createElement('div'); val.className = 'v'; val.textContent = v ? num(v) : '0';
+  val.onclick = () => { const r = prompt('¿Cuántos? (puedes poner decimales, ej. 1,5)', v ? num(v) : ''); if (r === null) return; const k = parseFloat(String(r).replace(',', '.')); if (k >= 0) { if (k) cant[it.ing] = k; else { delete cant[it.ing]; delete txt[it.ing]; } guardar(); pintar(); } };
+  const mas = document.createElement('button'); mas.textContent = '+'; mas.onclick = () => cambiar(it, 1);
   s.appendChild(mn); s.appendChild(val); s.appendChild(mas); c.appendChild(s);
   return c;
 }
@@ -128,21 +121,21 @@ function enviar() {
   const L = itemsPedido(); if (!L.length) return;
   if (!confirm('¿Enviar el pedido de ' + L.length + ' producto' + (L.length > 1 ? 's' : '') + '?\nLa fecha de llegada se anota en Caja, cuando se confirme con el proveedor.')) return;
   $('sig').disabled = true; $('sig').textContent = 'Enviando…';
-  const items = L.map(i => ({ ing: i.ing, n: i.n, cant: cant[i.ing], u: i.u, prov: i.prov || '', pu: i.ult ? i.ult.pu : 0, a: i.a ? { nom: i.a.nom, tam: i.a.tam } : null }));
+  const items = L.map(i => ({ ing: i.ing, n: i.n, cant: cant[i.ing], u: (txt[i.ing] || '').trim().slice(0, 20), prov: i.prov || '', pu: (!(txt[i.ing] || '').trim() && i.u === 'un' && i.ult) ? i.ult.pu : 0, a: null }));
   fetch(API + '?formato=barraenviar&d=' + encodeURIComponent(JSON.stringify({ items: items })), { cache: 'no-store' }).then(r => r.json()).then(r => {
     if (!r.ok) throw new Error(r.msg || 'No se pudo enviar');
-    cant = {}; guardar(); $('finTxt').textContent = r.n + ' productos enviados. Llegan a Caja «por confirmar»: la encargada se comunica con el proveedor y anota la fecha de llegada.'; ver('vFin');
+    cant = {}; txt = {}; guardar(); $('finTxt').textContent = r.n + ' productos enviados. Llegan a Caja «por confirmar»: la encargada se comunica con el proveedor y anota la fecha de llegada.'; ver('vFin');
   }).catch(e => { alert('No se pudo enviar el pedido: ' + e.message + '\nRevisa la conexión e intenta de nuevo.'); pintar(); });
 }
 function iniciar() {
   fetch(API + '?formato=barra', { cache: 'no-store' }).then(r => r.json()).then(d => {
     if (!d.ok) throw new Error(d.msg);
-    D = d; try { cant = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { cant = {}; }
+    D = d; try { cant = JSON.parse(localStorage.getItem(KEY) || '{}'); txt = JSON.parse(localStorage.getItem(KEYT) || '{}'); } catch (e) { cant = {}; txt = {}; }
     Object.keys(cant).forEach(k => { if (!D.items.some(i => i.ing === k)) delete cant[k]; });
     $('sub').textContent = 'Stock de Fudo de hoy ' + new Date(d.ts).toTimeString().slice(0, 5) + ' · ' + d.version;
     if (d.ultimo && Object.keys(d.ultimo.cant).length) {
       const b = document.createElement('button'); b.className = 'rep'; b.textContent = '↻ Partir del pedido anterior (' + Object.keys(d.ultimo.cant).length + ' productos, ' + d.ultimo.f.slice(8) + '/' + d.ultimo.f.slice(5, 7) + ')';
-      b.onclick = () => { cant = {}; Object.keys(d.ultimo.cant).forEach(k => { if (D.items.some(i => i.ing === k)) cant[k] = d.ultimo.cant[k]; }); guardar(); pintar(); };
+      b.onclick = () => { cant = {}; txt = {}; Object.keys(d.ultimo.cant).forEach(k => { if (D.items.some(i => i.ing === k)) cant[k] = d.ultimo.cant[k]; }); guardar(); pintar(); };
       $('repWrap').appendChild(b);
     }
     ver('vLista'); pintar();
