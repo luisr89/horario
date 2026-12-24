@@ -26,7 +26,7 @@
   .tabs button.on{background:#fff;box-shadow:0 0 0 2px #157a6e inset;color:#157a6e}
   .tabs .nota{font-size:.78rem;color:#6b7280;margin-left:6px}
   .tabs input[type=date]{font:inherit;font-size:.85rem;padding:4px 6px;border:1px solid #cbd5e1;border-radius:8px}
-  .cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
   @media(max-width:860px){.cols{grid-template-columns:1fr}}
   .caja{background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden}
   table{width:100%;border-collapse:collapse;font-size:.9rem}
@@ -113,6 +113,13 @@ function pintar() {
     kp('Costo por comida', cc ? peso(cc) : '—', cc ? 'gasto ÷ comidas · ' + d.comidas.dias + ' días con horario' : 'aún sin horario suficiente', cc && pr ? (cc <= pr ? 'dentro del presupuesto de ' + peso(pr) : 'sobre el presupuesto de ' + peso(pr)) : '', cc && pr ? (cc <= pr ? 'bien' : 'mal') : '');
     kp('Comidas · ' + d.comidas.dias + ' días con horario', String(d.comidas.a + d.comidas.c), d.comidas.a + ' almuerzos · ' + d.comidas.c + ' colaciones', 'turno completo = las dos; medio turno = una', '');
   }
+  if (d) {
+    const der = E('div', 'graf'); der.style.margin = '14px 0 4px'; R.appendChild(der); der.appendChild(E('h5', '', 'GASTO EN COLACIÓN POR MES'));
+    const mx = Math.max.apply(null, d.serie.map(x => x.g).concat([d.prom, 1])) * 1.12, bx = E('div', 'barras'); der.appendChild(bx);
+    if (d.prom) { const pl = E('div', 'prom', 'promedio'); pl.style.bottom = (d.prom / mx * 100 * 0.84 + 7) + '%'; bx.appendChild(pl); }
+    d.serie.forEach((x, i) => { const b = E('div', 'b' + (x.parcial ? ' p' : '') + (i === d.serie.length - 1 ? ' act' : '')); b.appendChild(E('span', '', x.g ? (x.g / 1e6).toFixed(2).replace('.', ',') + ' M' : '–')); const ii = E('i'); ii.style.height = Math.round(x.g / mx * 84) + '%'; b.appendChild(ii); b.appendChild(E('span', '', MS[Number(x.m.slice(5)) - 1] + (x.parcial ? '*' : ''))); bx.appendChild(b); });
+    der.appendChild(E('div', 'nota2', '* mes en curso'));
+  }
   const tb = E('div', 'tabs'); R.appendChild(tb);
   [['hoy', 'Hoy'], ['semana', 'Semana'], ['mes', 'Mes'], ['otro', 'Otro período…']].forEach(v => { const b = E('button', vista === v[0] ? 'on' : '', v[1]); b.onclick = () => { vista = v[0]; pintar(); }; tb.appendChild(b); });
   const rg = rango();
@@ -132,11 +139,6 @@ function pintar() {
   }
   izq.appendChild(E('div', 'nota2', 'Escribe el plato directo en cada casilla y aprieta «Guardar». «pers.» = personas con almuerzo o con colación ese día, según el horario.'));
   if (d) {
-    const der = E('div', 'graf'); cols.appendChild(der); der.appendChild(E('h5', '', 'GASTO EN COLACIÓN POR MES'));
-    const mx = Math.max.apply(null, d.serie.map(x => x.g).concat([d.prom, 1])) * 1.12, bx = E('div', 'barras'); der.appendChild(bx);
-    if (d.prom) { const pl = E('div', 'prom', 'promedio'); pl.style.bottom = (d.prom / mx * 100 * 0.84 + 7) + '%'; bx.appendChild(pl); }
-    d.serie.forEach((x, i) => { const b = E('div', 'b' + (x.parcial ? ' p' : '') + (i === d.serie.length - 1 ? ' act' : '')); b.appendChild(E('span', '', x.g ? (x.g / 1e6).toFixed(2).replace('.', ',') + ' M' : '–')); const ii = E('i'); ii.style.height = Math.round(x.g / mx * 84) + '%'; b.appendChild(ii); b.appendChild(E('span', '', MS[Number(x.m.slice(5)) - 1] + (x.parcial ? '*' : ''))); bx.appendChild(b); });
-    der.appendChild(E('div', 'nota2', '* mes en curso'));
     R.appendChild(E('h3', '', 'PRECIOS DE LOS INGREDIENTES'));
     const tp = E('div', 'tabs'); tp.style.margin = '0 0 8px'; R.appendChild(tp);
     [[1, '30 días'], [3, '3 meses'], [6, '6 meses'], [12, 'Último año']].forEach(v => { const b = E('button', per === v[0] ? 'on' : '', v[1]); b.onclick = () => { per = v[0]; pintar(); }; tp.appendChild(b); });
