@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta name="theme-color" content="#157a6e">
+<title>Minuta de colación · Ciudad de Pie</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f5f7;color:#1f2937;padding-bottom:90px}
+  header{background:#157a6e;color:#fff;padding:14px 16px 12px}
+  header h1{margin:0;font-size:1.3rem} header .sub{font-size:.8rem;opacity:.85;margin-top:2px}
+  main{max-width:1100px;margin:0 auto;padding:12px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+  .k{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px 14px}
+  .k .a{font-size:.68rem;letter-spacing:.03em;color:#6b7280;text-transform:uppercase}
+  .k .b{font-size:1.5rem;font-weight:700;margin:2px 0}
+  .k .c{font-size:.72rem;color:#6b7280} .k .e{font-size:.72rem;font-weight:600}
+  .bien{color:#1a8a46}.mal{color:#c0262d}
+  .tabs{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:16px 0 8px}
+  .tabs button{border:0;background:none;padding:6px 13px;border-radius:16px;font:inherit;font-size:.85rem;font-weight:600;color:#6b7280}
+  .tabs button.on{background:#fff;box-shadow:0 0 0 2px #157a6e inset;color:#157a6e}
+  .tabs .nota{font-size:.78rem;color:#6b7280;margin-left:6px}
+  .tabs input[type=date]{font:inherit;font-size:.85rem;padding:4px 6px;border:1px solid #cbd5e1;border-radius:8px}
+  .cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+  @media(max-width:860px){.cols{grid-template-columns:1fr}}
+  .caja{background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  th{text-align:left;background:#f3f4f6;color:#6b7280;font-size:.74rem;font-weight:600;padding:7px 8px}
+  td{padding:5px 8px;border-bottom:1px solid #eef0f3;vertical-align:middle}
+  tr.hoy td{background:#f0fdfa}
+  td.d{white-space:nowrap;font-weight:600} td.n,th.n{text-align:right;color:#6b7280;width:40px}
+  td input{width:100%;border:1px solid transparent;background:transparent;font:inherit;padding:7px 6px;border-radius:6px}
+  td input:hover{border-color:#d1d5db} td input:focus{border-color:#157a6e;background:#fff;outline:none}
+  td input.cam{background:#fffbeb;border-color:#f59e0b}
+  @media(max-width:600px){ th.pers,td.n{display:none} td.d{font-size:.8rem} }
+  .nota2{font-size:.76rem;color:#6b7280;margin:8px 2px}
+  .graf{background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px}
+  .graf h5{margin:0;font-size:.72rem;color:#6b7280;letter-spacing:.03em}
+  .barras{display:flex;align-items:flex-end;gap:8px;height:180px;margin-top:8px;position:relative}
+  .barras .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:.68rem;color:#6b7280}
+  .barras .b i{display:block;width:70%;background:#99d5cc;border-radius:4px 4px 0 0}
+  .barras .b.p i{background:#157a6e;opacity:.55} .barras .b.act i{background:#157a6e}
+  .prom{position:absolute;left:0;right:0;border-top:1px dashed #9ca3af;font-size:.64rem;color:#6b7280;text-align:right}
+  h3{font-size:.8rem;letter-spacing:.03em;color:#6b7280;margin:22px 0 6px;font-weight:600}
+  .ing{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+  .ing .caja h4{margin:0;padding:8px 12px;font-size:.86rem} .ing .caja.s h4{background:#fef2f2;color:#c0262d} .ing .caja.b h4{background:#f0fdf4;color:#1a8a46} .ing .caja.i h4{background:#f0fdfa;color:#157a6e}
+  .ing .f{display:flex;gap:8px;padding:7px 12px;border-top:1px solid #f3f4f6;font-size:.88rem} .ing .f .u{color:#6b7280;font-size:.78rem;margin-left:auto} .ing .f b{min-width:54px;text-align:right}
+  .guardar{position:fixed;left:0;right:0;bottom:0;background:#fffbeb;border-top:1px solid #f59e0b;padding:10px 14px;display:none;gap:10px;align-items:center;justify-content:center;font-size:.9rem;z-index:5}
+  .guardar button{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:8px 16px;font:inherit;font-weight:600}
+  .guardar button.pri{background:#157a6e;border-color:#157a6e;color:#fff}
+  .err{padding:20px;text-align:center;color:#6b7280}
+</style>
+</head>
+<body>
+<header><h1>Minuta de colación</h1><div class="sub">Ciudad de Pie · menú del personal y su gasto</div></header>
+<main id="raiz"><div class="err">Cargando…</div></main>
+<div class="guardar" id="barra"></div>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbzKvn8Fyoun33Emzb_6GF5SBOAo3OOlKuORwDfr-rlRDnTrjNi3SO2pwsV7fgGPMMhFEg/exec';
+const DS = ['dom','lun','mar','mié','jue','vie','sáb'], MS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+let D = null, vista = 'semana', ref = '', desde = '', hasta = '', per = 3, borr = {}, msg = '';
+const peso = n => '$' + Math.round(Number(n) || 0).toLocaleString('es-CL');
+const iso = (f, n) => { const d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const etiq = f => DS[new Date(f + 'T12:00:00Z').getUTCDay()] + ' ' + Number(f.slice(8));
+const fch = f => Number(f.slice(8)) + ' ' + MS[Number(f.slice(5, 7)) - 1];
+function E(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined && txt !== null) e.textContent = txt; return e; }
+function rango() {
+  const hoy = D.hoy, r = ref || hoy;
+  if (vista === 'hoy') return [hoy, hoy];
+  if (vista === 'semana') { const dow = (new Date(r + 'T12:00:00Z').getUTCDay() + 6) % 7, l = iso(r, -dow); return [l, iso(l, 6)]; }
+  if (vista === 'mes') { const ini = r.slice(0, 8) + '01'; let y = +r.slice(0, 4), m = +r.slice(5, 7) + 1; if (m > 12) { m = 1; y++; } return [ini, iso(y + '-' + String(m).padStart(2, '0') + '-01', -1)]; }
+  const d = desde || hoy, h = hasta || iso(d, 6); return [d, h < d ? d : h > iso(d, 61) ? iso(d, 61) : h];
+}
+function mover(dir) {
+  const r = ref || D.hoy;
+  if (vista === 'semana') ref = iso(r, 7 * dir);
+  else { let y = +r.slice(0, 4), m = +r.slice(5, 7) + dir; if (m > 12) { m = 1; y++; } if (m < 1) { m = 12; y--; } ref = y + '-' + String(m).padStart(2, '0') + '-01'; }
+  pintar();
+}
+function cargar() {
+  fetch(API + '?formato=minuta', { cache: 'no-store' }).then(r => r.json()).then(d => { if (!d.ok) throw new Error(d.msg || 'sin datos'); D = d; if (!ref) ref = d.hoy; pintar(); })
+    .catch(() => { document.getElementById('raiz').innerHTML = '<div class="err">No se pudo cargar la minuta. Revisa la conexión y recarga la página.</div>'; });
+}
+function guardar() {
+  const items = Object.keys(borr).map(f => ({ f: f, a: borr[f].a, c: borr[f].c })); if (!items.length) return;
+  msg = 'Guardando…'; barra();
+  fetch(API + '?formato=minutaguardar&d=' + encodeURIComponent(JSON.stringify({ items: items })), { cache: 'no-store' }).then(r => r.json()).then(r => {
+    if (r.ok) { D.menu = r.menu; borr = {}; msg = 'Guardado ✓'; } else msg = r.msg || 'No se pudo guardar';
+    pintar(); setTimeout(() => { msg = ''; barra(); }, 3000);
+  }).catch(() => { msg = 'No se pudo guardar. Intenta de nuevo.'; barra(); });
+}
+function barra() {
+  const b = document.getElementById('barra'), n = Object.keys(borr).length; b.innerHTML = '';
+  if (!n && !msg) { b.style.display = 'none'; return; } b.style.display = 'flex';
+  if (!n) { b.appendChild(E('span', '', msg)); return; }
+  b.appendChild(E('span', '', n + (n === 1 ? ' día con cambios sin guardar' : ' días con cambios sin guardar') + (msg ? ' · ' + msg : '')));
+  const g = E('button', 'pri', 'Guardar'); g.onclick = guardar; b.appendChild(g);
+  const c = E('button', '', 'Descartar'); c.onclick = () => { borr = {}; pintar(); }; b.appendChild(c);
+}
+function pintar() {
+  const R = document.getElementById('raiz'); R.innerHTML = ''; const d = D.datos, hoy = D.hoy;
+  const k = E('div', 'kpis'); R.appendChild(k);
+  const kp = (a, b, c, e, cls) => { const x = E('div', 'k'); x.appendChild(E('div', 'a', a)); x.appendChild(E('div', 'b', b)); x.appendChild(E('div', 'c', c)); x.appendChild(E('div', 'e ' + (cls || ''), e || '')); k.appendChild(x); };
+  if (d) {
+    const dif = d.prom ? Math.round((d.gasto30 / d.prom - 1) * 100) : null, pr = d.presup, cc = d.costoComida;
+    kp('Gasto en colación · últimos 30 días', peso(d.gasto30), fch(iso(hoy, -30)) + ' – ' + fch(iso(hoy, -1)), dif === null ? '' : Math.abs(dif) + ' % ' + (dif > 0 ? 'más' : 'menos') + ' que el promedio mensual', dif > 0 ? 'mal' : 'bien');
+    kp('Promedio mensual · meses completos', d.prom ? peso(d.prom) : '—', d.serie.filter(x => !x.parcial && x.g > 0).length + ' meses con gasto', '', '');
+    kp('Costo por comida', cc ? peso(cc) : '—', cc ? 'gasto ÷ comidas · ' + d.comidas.dias + ' días con horario' : 'aún sin horario suficiente', cc && pr ? (cc <= pr ? 'dentro del presupuesto de ' + peso(pr) : 'sobre el presupuesto de ' + peso(pr)) : '', cc && pr ? (cc <= pr ? 'bien' : 'mal') : '');
+    kp('Comidas · ' + d.comidas.dias + ' días con horario', String(d.comidas.a + d.comidas.c), d.comidas.a + ' almuerzos · ' + d.comidas.c + ' colaciones', 'turno completo = las dos; medio turno = una', '');
+  }
+  const tb = E('div', 'tabs'); R.appendChild(tb);
+  [['hoy', 'Hoy'], ['semana', 'Semana'], ['mes', 'Mes'], ['otro', 'Otro período…']].forEach(v => { const b = E('button', vista === v[0] ? 'on' : '', v[1]); b.onclick = () => { vista = v[0]; pintar(); }; tb.appendChild(b); });
+  const rg = rango();
+  if (vista === 'semana' || vista === 'mes') { const a = E('button', '', '‹'), z = E('button', '', '›'); a.onclick = () => mover(-1); z.onclick = () => mover(1); tb.appendChild(a); tb.appendChild(z); }
+  if (vista === 'otro') { const d1 = E('input'), d2 = E('input'); d1.type = d2.type = 'date'; d1.value = rg[0]; d2.value = rg[1]; d1.onchange = d2.onchange = () => { desde = d1.value; hasta = d2.value; pintar(); }; tb.appendChild(d1); tb.appendChild(E('span', 'nota', 'a')); tb.appendChild(d2); }
+  tb.appendChild(E('span', 'nota', fch(rg[0]) + (rg[1] !== rg[0] ? ' – ' + fch(rg[1]) : '')));
+  const cols = E('div', 'cols'); R.appendChild(cols);
+  const izq = E('div'); cols.appendChild(izq); const cj = E('div', 'caja'); izq.appendChild(cj); const t = E('table'); cj.appendChild(t);
+  const th = E('tr'); [['Día', ''], ['Almuerzo', ''], ['pers.', 'n pers'], ['Colación de la tarde', ''], ['pers.', 'n pers']].forEach(h => th.appendChild(E('th', h[1], h[0]))); t.appendChild(th);
+  for (let f = rg[0]; f <= rg[1]; f = iso(f, 1)) {
+    const g = (D.menu || {})[f] || { a: '', c: '' }, b = borr[f], va = b ? b.a : g.a, vc = b ? b.c : g.c, cm = d && d.dias ? d.dias[f] : null;
+    const tr = E('tr', f === hoy ? 'hoy' : ''); t.appendChild(tr); tr.appendChild(E('td', 'd', etiq(f) + (f === hoy ? ' · hoy' : '')));
+    const cel = (v, cual, ph) => { const td = E('td'), i = E('input'); i.type = 'text'; i.value = v; i.maxLength = 120; i.placeholder = ph; if (b) i.classList.add('cam');
+      i.oninput = () => { const q = borr[f] || { a: ((D.menu || {})[f] || {}).a || '', c: ((D.menu || {})[f] || {}).c || '' }; q[cual] = i.value; borr[f] = q; i.classList.add('cam'); msg = ''; barra(); }; td.appendChild(i); return td; };
+    tr.appendChild(cel(va, 'a', 'escribir almuerzo')); tr.appendChild(E('td', 'n', cm ? String(cm.a) : '–'));
+    tr.appendChild(cel(vc, 'c', 'escribir colación')); tr.appendChild(E('td', 'n', cm ? String(cm.c) : '–'));
+  }
+  izq.appendChild(E('div', 'nota2', 'Escribe el plato directo en cada casilla y aprieta «Guardar». «pers.» = personas con almuerzo o con colación ese día, según el horario.'));
+  if (d) {
+    const der = E('div', 'graf'); cols.appendChild(der); der.appendChild(E('h5', '', 'GASTO EN COLACIÓN POR MES'));
+    const mx = Math.max.apply(null, d.serie.map(x => x.g).concat([d.prom, 1])) * 1.12, bx = E('div', 'barras'); der.appendChild(bx);
+    if (d.prom) { const pl = E('div', 'prom', 'promedio'); pl.style.bottom = (d.prom / mx * 100 * 0.84 + 7) + '%'; bx.appendChild(pl); }
+    d.serie.forEach((x, i) => { const b = E('div', 'b' + (x.parcial ? ' p' : '') + (i === d.serie.length - 1 ? ' act' : '')); b.appendChild(E('span', '', x.g ? (x.g / 1e6).toFixed(2).replace('.', ',') + ' M' : '–')); const ii = E('i'); ii.style.height = Math.round(x.g / mx * 84) + '%'; b.appendChild(ii); b.appendChild(E('span', '', MS[Number(x.m.slice(5)) - 1] + (x.parcial ? '*' : ''))); bx.appendChild(b); });
+    der.appendChild(E('div', 'nota2', '* mes en curso'));
+    R.appendChild(E('h3', '', 'PRECIOS DE LOS INGREDIENTES'));
+    const tp = E('div', 'tabs'); tp.style.margin = '0 0 8px'; R.appendChild(tp);
+    [[1, '30 días'], [3, '3 meses'], [6, '6 meses'], [12, 'Último año']].forEach(v => { const b = E('button', per === v[0] ? 'on' : '', v[1]); b.onclick = () => { per = v[0]; pintar(); }; tp.appendChild(b); });
+    const I = (d.ing || {})[String(per)] || { s: [], b: [], i: [] }, gr = E('div', 'ing'); R.appendChild(gr);
+    const caja = (cls, tit, L, vacio) => { const c = E('div', 'caja ' + cls); c.appendChild(E('h4', '', tit));
+      if (!L.length) { const f = E('div', 'f', vacio); f.style.color = '#6b7280'; c.appendChild(f); }
+      L.forEach(x => { const f = E('div', 'f'); f.appendChild(E('span', '', x.n)); f.appendChild(E('span', 'u', peso(x.pu) + '/' + x.u)); f.appendChild(E('b', x.v > 0 ? 'mal' : 'bien', (x.v > 0 ? '▲ ' : '▼ ') + Math.abs(x.v) + ' %')); c.appendChild(f); }); gr.appendChild(c); };
+    caja('s', 'Subieron · ojo', I.s, 'Nada subió en este período');
+    caja('b', 'Bajaron · conviene usarlos', I.b, 'Nada bajó en este período');
+    caja('i', 'Bajaron y no están en la colación · ideas', I.i, 'Nada de otras compras bajó 5 % o más');
+    R.appendChild(E('div', 'nota2', 'Precio por kg o unidad sin IVA de la última compra, contra la compra de hace ese tiempo.'));
+  }
+  barra();
+}
+cargar(); setInterval(() => { if (!Object.keys(borr).length) cargar(); }, 10 * 60000);
+</script>
+</body>
+</html>
