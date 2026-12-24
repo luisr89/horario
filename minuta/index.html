@@ -44,7 +44,7 @@
   .barras{display:flex;align-items:flex-end;gap:8px;height:180px;margin-top:8px;position:relative}
   .barras .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:.68rem;color:#6b7280}
   .barras .b i{display:block;width:70%;background:#99d5cc;border-radius:4px 4px 0 0}
-  .barras .b.p i{background:#157a6e;opacity:.55} .barras .b.act i{background:#157a6e}
+  .barras .b.p i,.barras .b.act i{background:#e8913a;opacity:1}
   .prom{position:absolute;left:0;right:0;border-top:1px dashed #9ca3af;font-size:.64rem;color:#6b7280;text-align:right}
   h3{font-size:.8rem;letter-spacing:.03em;color:#6b7280;margin:22px 0 6px;font-weight:600}
   .ing{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
@@ -109,7 +109,7 @@ function pintar() {
   if (d) {
     const dif = d.prom ? Math.round((d.gasto30 / d.prom - 1) * 100) : null, pr = d.presup, cc = d.costoComida;
     kp('Gasto en colación · últimos 30 días', peso(d.gasto30), fch(iso(hoy, -30)) + ' – ' + fch(iso(hoy, -1)), dif === null ? '' : Math.abs(dif) + ' % ' + (dif > 0 ? 'más' : 'menos') + ' que el promedio mensual', dif > 0 ? 'mal' : 'bien');
-    kp('Promedio mensual · meses completos', d.prom ? peso(d.prom) : '—', d.serie.filter(x => !x.parcial && x.g > 0).length + ' meses con gasto', '', '');
+    kp('Promedio mensual · meses completos', d.prom ? peso(d.prom) : '—', Math.min(6, d.serie.filter(x => !x.parcial && x.g > 0).length) + ' meses con gasto', '', '');
     kp('Costo por comida', cc ? peso(cc) : '—', cc ? 'gasto ÷ comidas · ' + d.comidas.dias + ' días con horario' : 'aún sin horario suficiente', cc && pr ? (cc <= pr ? 'dentro del presupuesto de ' + peso(pr) : 'sobre el presupuesto de ' + peso(pr)) : '', cc && pr ? (cc <= pr ? 'bien' : 'mal') : '');
     kp('Comidas · ' + d.comidas.dias + ' días con horario', String(d.comidas.a + d.comidas.c), d.comidas.a + ' almuerzos · ' + d.comidas.c + ' colaciones', 'turno completo = las dos; medio turno = una', '');
   }
