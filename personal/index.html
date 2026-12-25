@@ -117,7 +117,7 @@ select{font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1p
 .acceso button{margin-top:12px;width:100%;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
 .acceso .e{color:#991b1b;font-size:13px;margin-top:8px}
 </style></head><body>
-<header><h1>Horario personal · Ciudad de Pie</h1><p id="sub"></p><button class="lnk" id="salir" hidden style="color:#fff;opacity:.85">cerrar sesión</button></header>
+<header><h1>Horario personal · Ciudad de Pie</h1><p id="sub"></p></header>
 <div class="wrap"><div id="main"></div>
 <p class="nota" id="pie" hidden>Se lee directo del panel: si algo cambia ahí, aparece aquí al recargar (puede tardar unos minutos). · <span id="ver"></span></p></div>
 <script>
@@ -255,34 +255,22 @@ pintar();
 }
 (function(){
  const HOR='https://script.google.com/macros/s/AKfycbzKvn8Fyoun33Emzb_6GF5SBOAo3OOlKuORwDfr-rlRDnTrjNi3SO2pwsV7fgGPMMhFEg/exec?formato=datos';
- const PAN='https://script.google.com/macros/s/AKfycbzKvn8Fyoun33Emzb_6GF5SBOAo3OOlKuORwDfr-rlRDnTrjNi3SO2pwsV7fgGPMMhFEg/exec?formato=personal&c=';
- const LS='cdp-personal-codigo', main=document.getElementById('main'), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const guardado=()=>{try{return localStorage.getItem(LS)||'';}catch(e){return '';}};
- function pedir(msg){
-  document.getElementById('salir').hidden=true;document.getElementById('pie').hidden=true;
-  main.innerHTML=`<form class="acceso" id="fa"><h2>Entrar</h2><p>Escribe el código de acceso. Se queda guardado en este dispositivo: no te lo vuelve a pedir.</p><input id="cod" type="password" autocomplete="current-password" autofocus placeholder="Código de acceso"><button type="submit">Entrar</button>${msg?`<div class="e">${esc(msg)}</div>`:''}</form>`;
-  document.getElementById('fa').onsubmit=ev=>{ev.preventDefault();const c=document.getElementById('cod').value.trim();if(c)cargar(c);};
- }
- function cargar(cod,n){
+ const PAN='https://script.google.com/macros/s/AKfycbzKvn8Fyoun33Emzb_6GF5SBOAo3OOlKuORwDfr-rlRDnTrjNi3SO2pwsV7fgGPMMhFEg/exec?formato=personal';
+ const main=document.getElementById('main');
+ function cargar(n){
   n=n||0;
   main.innerHTML='<p class="nota" style="margin:20px 4px">Cargando…</p>';
   const j=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();});
-  Promise.all([j(PAN+encodeURIComponent(cod)),j(HOR)]).then(([pd,h])=>{
-   if(!pd.ok){
-    if(pd.err==='codigo'){try{localStorage.removeItem(LS);}catch(e){}return pedir('Código incorrecto.');}
-    if(pd.err==='bloqueado') return pedir('Demasiados intentos. Espera 10 minutos.');
-    return pedir(pd.err==='sin_datos'?'Los datos todavía no están listos. Prueba en un rato.':'La página aún no tiene código configurado.');
-   }
-   try{localStorage.setItem(LS,cod);}catch(e){}
+  Promise.all([j(PAN),j(HOR)]).then(([pd,h])=>{
+   if(!pd.ok){main.innerHTML='<p class="nota" style="margin:20px 4px">Los datos todavía no están listos. Prueba en un rato.</p>';return;}
    document.getElementById('ver').textContent=(h.version||'')+' · panel '+(pd.version||'');
-   document.getElementById('salir').hidden=false;document.getElementById('pie').hidden=false;
+   document.getElementById('pie').hidden=false;
    iniciar(h.datos,pd);
   }).catch(()=>{
-   if(n<2) return setTimeout(()=>cargar(cod,n+1),1500);
+   if(n<2) return setTimeout(()=>cargar(n+1),1500);
    main.innerHTML='<p class="err">No se pudo cargar. Revisa tu conexión y recarga la página.</p>';
   });
  }
- document.getElementById('salir').onclick=()=>{try{localStorage.removeItem(LS);}catch(e){}pedir('');};
- const c=guardado(); if(c) cargar(c); else pedir('');
+ cargar();
 })();
 </script></body></html>
