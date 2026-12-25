@@ -231,7 +231,7 @@ function vista(){
   for(let i=0;i<7;i++){
    const f=b.dias[i].f,x=p?p.t[i]:null,h=mismo(f,hoy),ex=X[iso(f)]||[];
    let cont;
-   if(x&&x.ced) cont=`<span class="libre">Libre · ⇄ cambió con ${esc(bonito(x.ced))}${x.dt?', trabaja el '+esc(diaC(x.dt)):''}</span>`;
+   if(x&&x.ced) cont='<span class="libre">Libre</span>';   // el detalle del cambio va a la derecha (excepcionalidad)
    else if(!x) cont='<span class="libre">Libre</span>';
    else if(x.txt) cont=`<span class="pill" style="background:repeating-linear-gradient(135deg,#eceef1 0 5px,#dfe2e6 5px 10px)">${esc(x.txt.toLowerCase())}</span>`;
    else cont=`<span class="pill" style="${fondo(x.r)}">${esc(x.e)} – ${esc(x.s)}</span> <span style="font-size:12.5px;color:var(--sub)">${detalle(x)}</span>`;   // sin «Con: …» (pedido de Luis)
