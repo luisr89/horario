@@ -215,10 +215,12 @@ function excDe(nom){   // día (iso) → lista de excepcionalidades de esa perso
  });
  return out;
 }
+let CAMS=[];
 function vista(){
  const ps=personas(); if(!ps.length) return '<p class="nota">No hay trabajadores en el horario.</p>';
  if(!ps.some(x=>x.key===sel)) sel=ps[0].key;
  const yo=ps.find(x=>x.key===sel),{L,VIS,prox,ant,nro}=ciclo(yo.a),X=excDe(yo.nom);
+ CAMS=(PD.exc||[]).filter(e=>mismaPers(yo.nom,e.t)&&/cambio/.test(nrmT(e.x)));
  const tabs=`<div class="tabs" id="tabs">${ps.map(x=>`<button data-k="${esc(x.key)}" aria-pressed="${x.key===sel}">${esc(x.et)}</button>`).join('')}</div>`;
  // resumen de las excepcionalidades de las semanas que se ven
  const cuenta={}; let nx=0;
@@ -229,12 +231,18 @@ function vista(){
   const b=L[k],p=b.gente.find(g=>nomK(g.nom)===nomK(yo.nom));
   html+=`<div class="sem">${prox(k)?'Próximo ciclo · semana '+nro(k)+' (en preparación)':ant(k)?'Ciclo anterior · semana '+nro(k):'Semana '+nro(k)} · ${etq(b)}</div><div class="dias">`;
   for(let i=0;i<7;i++){
-   const f=b.dias[i].f,x=p?p.t[i]:null,h=mismo(f,hoy),ex=X[iso(f)]||[];
+   const f=b.dias[i].f,x=p?p.t[i]:null,h=mismo(f,hoy);
+   let ex=(X[iso(f)]||[]).slice();
+   // un cambio de turno está registrado en un solo día (el primero): el otro día de la pareja también lo muestra, buscándolo por la fecha en su detalle
+   if(x&&x.cam&&!ex.some(e=>/cambio/.test(nrmT(e.x)))){const lab=f.getDate()+'-'+MES[f.getMonth()];
+    const c=CAMS.find(e=>(e.nota||'').indexOf(lab)>=0); if(c) ex.push(c);}
    let cont;
    if(x&&x.ced) cont='<span class="libre">Libre</span>';   // el detalle del cambio va a la derecha (excepcionalidad)
    else if(!x) cont='<span class="libre">Libre</span>';
    else if(x.txt) cont=`<span class="pill" style="background:repeating-linear-gradient(135deg,#eceef1 0 5px,#dfe2e6 5px 10px)">${esc(x.txt.toLowerCase())}</span>`;
-   else cont=`<span class="pill" style="${fondo(x.r)}">${esc(x.e)} – ${esc(x.s)}</span> <span style="font-size:12.5px;color:var(--sub)">${detalle(x)}</span>`;   // sin «Con: …» (pedido de Luis)
+   else{let det=detalle(x);   // lo que ya dice la etiqueta de la derecha no se repite a la izquierda
+    [['cambio',' · cambio de turno'],['extra',' · turno extra'],['prueba',' · turno de prueba']].forEach(([k,t])=>{if(ex.some(e=>nrmT(e.x).indexOf(k)>=0))det=det.split(t).join('');});
+    cont=`<span class="pill" style="${fondo(x.r)}">${esc(x.e)} – ${esc(x.s)}</span> <span style="font-size:12.5px;color:var(--sub)">${det}</span>`;}   // sin «Con: …» (pedido de Luis)
    const nota=e=>(/extra|prueba/.test(nrmT(e.x))&&/^\d{1,2}:\d{2}\s*[–-]\s*\d{1,2}:\d{2}$/.test(e.nota||''))?'':(e.nota||'');   // la hora del turno extra ya se ve en el turno
    const xs=ex.length?`<div class="xs">${ex.map(e=>`<div class="xe"><span class="tg2 ${claseX(e.x)}">${esc(e.x.toLowerCase())}</span>${nota(e)?`<div class="xn">${esc(nota(e))}</div>`:''}</div>`).join('')}</div>`:'';
    html+=`<div class="dia${h?' hoy':''}${xs?' cx':''}"><div class="d${b.dias[i].fer?' fer':''}">${DN[i]}<small>${f.getDate()} ${MES[f.getMonth()]}${b.dias[i].fer?' · feriado':''}</small></div><div>${cont}</div>${xs}</div>`;
