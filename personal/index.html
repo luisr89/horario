@@ -234,7 +234,7 @@ function vista(){
    if(x&&x.ced) cont=`<span class="libre">Libre · ⇄ cambió con ${esc(bonito(x.ced))}${x.dt?', trabaja el '+esc(diaC(x.dt)):''}</span>`;
    else if(!x) cont='<span class="libre">Libre</span>';
    else if(x.txt) cont=`<span class="pill" style="background:repeating-linear-gradient(135deg,#eceef1 0 5px,#dfe2e6 5px 10px)">${esc(x.txt.toLowerCase())}</span>`;
-   else{const con=b.gente.filter(g=>nomK(g.nom)!==nomK(yo.nom)&&g.t[i]&&g.t[i].e).map(g=>bonito(g.nom));cont=`<span class="pill" style="${fondo(x.r)}">${esc(x.e)} – ${esc(x.s)}</span> <span style="font-size:12.5px;color:var(--sub)">${detalle(x)}</span><div class="con">Con: ${esc(con.join(', ')||'—')}</div>`;}
+   else cont=`<span class="pill" style="${fondo(x.r)}">${esc(x.e)} – ${esc(x.s)}</span> <span style="font-size:12.5px;color:var(--sub)">${detalle(x)}</span>`;   // sin «Con: …» (pedido de Luis)
    const nota=e=>(/extra|prueba/.test(nrmT(e.x))&&/^\d{1,2}:\d{2}\s*[–-]\s*\d{1,2}:\d{2}$/.test(e.nota||''))?'':(e.nota||'');   // la hora del turno extra ya se ve en el turno
    const xs=ex.length?`<div class="xs">${ex.map(e=>`<div class="xe"><span class="tg2 ${claseX(e.x)}">${esc(e.x.toLowerCase())}</span>${nota(e)?`<div class="xn">${esc(nota(e))}</div>`:''}</div>`).join('')}</div>`:'';
    html+=`<div class="dia${h?' hoy':''}${xs?' cx':''}"><div class="d${b.dias[i].fer?' fer':''}">${DN[i]}<small>${f.getDate()} ${MES[f.getMonth()]}${b.dias[i].fer?' · feriado':''}</small></div><div>${cont}</div>${xs}</div>`;
