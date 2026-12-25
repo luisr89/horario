@@ -255,7 +255,7 @@ pintar();
 }
 (function(){
  const HOR='https://script.google.com/macros/s/AKfycbzKvn8Fyoun33Emzb_6GF5SBOAo3OOlKuORwDfr-rlRDnTrjNi3SO2pwsV7fgGPMMhFEg/exec?formato=datos';
- const PAN='https://script.google.com/macros/s/AKfycbwnGUH0p5ddoJyK8jvlrAPGNiB10qo4i2_Hp_V1EE6pdLXZbMBhj_xHU1XFNRJSEWH7/exec?formato=personal&c=';
+ const PAN='https://script.google.com/macros/s/AKfycbzKvn8Fyoun33Emzb_6GF5SBOAo3OOlKuORwDfr-rlRDnTrjNi3SO2pwsV7fgGPMMhFEg/exec?formato=personal&c=';
  const LS='cdp-personal-codigo', main=document.getElementById('main'), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const guardado=()=>{try{return localStorage.getItem(LS)||'';}catch(e){return '';}};
  function pedir(msg){
@@ -271,7 +271,7 @@ pintar();
    if(!pd.ok){
     if(pd.err==='codigo'){try{localStorage.removeItem(LS);}catch(e){}return pedir('Código incorrecto.');}
     if(pd.err==='bloqueado') return pedir('Demasiados intentos. Espera 10 minutos.');
-    return pedir('La página aún no tiene código configurado.');
+    return pedir(pd.err==='sin_datos'?'Los datos todavía no están listos. Prueba en un rato.':'La página aún no tiene código configurado.');
    }
    try{localStorage.setItem(LS,cod);}catch(e){}
    document.getElementById('ver').textContent=(h.version||'')+' · panel '+(pd.version||'');
