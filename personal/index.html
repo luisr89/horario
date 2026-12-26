@@ -106,6 +106,7 @@ select{font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1p
 .pt{display:flex;align-items:baseline;gap:10px;margin:10px 2px 8px;flex-wrap:wrap}.pt h2{margin:0;font-size:22px}.pt span{color:var(--sub);font-size:13px}
 .resx{background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:10px 12px;margin-bottom:6px;color:#5b21b6}
 .resx b{display:block;font-size:13px;margin-bottom:6px}.resx .ch{display:flex;flex-wrap:wrap;gap:6px}
+.adel{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;margin-bottom:6px;color:#92400e}.adel .fl{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:14px;padding:2px 0}.adel .fl b{display:inline;font-size:15px;margin:0}.adel .t{font-size:13px;font-weight:800;margin-bottom:4px}.adel .fl small{color:#b45309;font-weight:700}
 .resx.vacio{background:#ecfdf5;border-color:#a7f3d0;color:#065f46;font-size:13px;font-weight:700}
 .tg2{display:inline-block;border-radius:99px;padding:2px 10px;font-weight:800;font-size:12px;white-space:nowrap}
 .x-per{background:#ede9fe;color:#5b21b6}.x-adv{background:#fef3c7;color:#92400e}.x-ok{background:#dcfce7;color:#166534}.x-cam{background:#e0e7ff;color:#3730a3}.x-mal{background:#fee2e2;color:#991b1b}
@@ -209,7 +210,7 @@ function personas(){
 let sel='';try{sel=localStorage.getItem('cdp-personal-tab')||'';}catch(e){}
 function excDe(nom){   // día (iso) → lista de excepcionalidades de esa persona (los rangos, como vacaciones, se reparten por día)
  const out={};
- (PD.exc||[]).forEach(e=>{ if(!mismaPers(nom,e.t)) return;
+ (PD.exc||[]).forEach(e=>{ if(!mismaPers(nom,e.t)||e.x==='Adelanto') return;   // los adelantos van arriba, en su propio cuadro
   const a=e.f,z=e.fin&&e.fin>e.f?e.fin:e.f; let d=aFecha(a),n=0;
   while(iso(d)<=z&&n<62){(out[iso(d)]=out[iso(d)]||[]).push(e);d.setDate(d.getDate()+1);n++;}
  });
@@ -226,7 +227,11 @@ function vista(){
  const cuenta={}; let nx=0;
  VIS.forEach(k=>L[k].dias.forEach(d=>(X[iso(d.f)]||[]).forEach(e=>{cuenta[e.x]=(cuenta[e.x]||0)+1;nx++;})));
  const res=nx?`<div class="resx"><b>Excepcionalidades de estas semanas</b><div class="ch">${Object.keys(cuenta).map(t=>`<span class="tg2 ${claseX(t)}">${cuenta[t]>1?cuenta[t]+' ':''}${esc(t.toLowerCase())}</span>`).join('')}</div></div>`:`<div class="resx vacio">✓ Sin excepcionalidades en estas semanas</div>`;
- let html=tabs+`<div class="pt"><h2>${esc(bonito(yo.nom))}</h2><span>${AREAS[yo.a].nom}</span></div>`+res;
+ // adelantos: lo primero que se ve; los pedidos en las semanas que se ven y los que siguen por pagar
+ const ini0=iso(L[VIS[0]].dias[0].f),fin0=iso(L[VIS[VIS.length-1]].dias[6].f);
+ const ADS=(PD.exc||[]).filter(e=>e.x==='Adelanto'&&mismaPers(yo.nom,e.t)&&((e.f>=ini0&&e.f<=fin0)||/por pagar/.test(e.nota||''))).sort((a,b)=>a.f<b.f?-1:1);
+ const adel=ADS.length?`<div class="adel"><div class="t">💵 Adelanto${ADS.length>1?'s':''}</div>${ADS.map(e=>{const p=(e.nota||'').split(' · ');const f=aFecha(e.f);return `<div class="fl"><span><b>${esc(p[0]||'')}</b> · ${esc(p[1]||'')}</span><small>pedido el ${f.getDate()} ${MES[f.getMonth()]}</small></div>`;}).join('')}</div>`:'';
+ let html=tabs+`<div class="pt"><h2>${esc(bonito(yo.nom))}</h2><span>${AREAS[yo.a].nom}</span></div>`+adel+res;
  VIS.forEach(k=>{
   const b=L[k],p=b.gente.find(g=>nomK(g.nom)===nomK(yo.nom));
   html+=`<div class="sem">${prox(k)?'Próximo ciclo · semana '+nro(k)+' (en preparación)':ant(k)?'Ciclo anterior · semana '+nro(k):'Semana '+nro(k)} · ${etq(b)}</div><div class="dias">`;
